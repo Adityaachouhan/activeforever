@@ -322,26 +322,26 @@ function AboutSection() {
           <div className="relative">
             <div className="grid grid-cols-2 gap-4">
               <img
-                src="https://images.pexels.com/photos/29840338/pexels-photo-29840338.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                alt="Marathon runners"
+                src="/about/about-1.jpg"
+                alt="Runners celebrating at the finish line"
                 className="rounded-3xl object-cover h-64 w-full shadow-card"
                 loading="lazy"
               />
               <img
-                src="https://images.pexels.com/photos/38674717/pexels-photo-38674717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                alt="Night run"
+                src="/about/about-2.jpg"
+                alt="Active Forever community run participants with medals"
                 className="rounded-3xl object-cover h-64 w-full shadow-card mt-8"
                 loading="lazy"
               />
               <img
-                src="https://images.pexels.com/photos/36715610/pexels-photo-36715610.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                alt="Yoga session"
+                src="/about/about-3.jpg"
+                alt="Active Forever Night Run 5.0 start line"
                 className="rounded-3xl object-cover h-64 w-full shadow-card"
                 loading="lazy"
               />
               <img
-                src="https://images.pexels.com/photos/21588830/pexels-photo-21588830.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                alt="Cyclothon"
+                src="/about/about-4.jpg"
+                alt="Marathon participants holding finisher certificates"
                 className="rounded-3xl object-cover h-64 w-full shadow-card mt-8"
                 loading="lazy"
               />
