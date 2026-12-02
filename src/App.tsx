@@ -51,6 +51,7 @@ function App() {
 
           <Route path="/login" element={<PublicLayout><Login /></PublicLayout>} />
           <Route path="/account" element={<PublicLayout><Account /></PublicLayout>} />
+          <Route path="/register" element={<PublicLayout><Register /></PublicLayout>} />
           <Route path="/register/:eventSlug" element={<PublicLayout><Register /></PublicLayout>} />
 
           <Route path="/admin/login" element={<PublicLayout><AdminLogin /></PublicLayout>} />

@@ -86,7 +86,7 @@ export default function RaceCategoryPage() {
               <div className="card p-5 mt-4 bg-gradient-to-br from-amber-500 to-amber-600 text-white">
                 <h3 className="font-display font-bold text-lg mb-1">Ready to Run?</h3>
                 <p className="text-sm text-amber-50 mb-4">Register for an upcoming event now.</p>
-                <Link to="/events" className="inline-flex items-center gap-2 rounded-full bg-white text-amber-700 px-5 py-2.5 text-sm font-semibold hover:bg-amber-50 transition-colors">
+                <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-white text-amber-700 px-5 py-2.5 text-sm font-semibold hover:bg-amber-50 transition-colors">
                   Register Now <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

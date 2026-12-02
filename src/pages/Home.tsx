@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/lib/auth-context';
 import {
   ArrowRight, Calendar, MapPin, Star, Quote,
   Footprints, Moon, Smartphone, Building2, Bike, Flower2,
@@ -24,6 +25,7 @@ const SERVICES = [
 
 function HeroBanner() {
   const { banners, loading } = useBanners();
+  const { user } = useAuth();
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -36,20 +38,34 @@ function HeroBanner() {
 
   if (loading) {
     return (
-      <div className="h-[70vh] min-h-[500px] bg-ink-900 animate-pulse" />
+      <div className="h-[75vh] sm:h-[80vh] md:h-[85vh] lg:h-[88vh] min-h-[580px] bg-ink-900 animate-pulse flex items-center justify-center">
+        <div className="space-y-4 w-64">
+          <div className="h-3 bg-ink-800 rounded-full w-32 mx-auto" />
+          <div className="h-8 bg-ink-800 rounded-xl" />
+          <div className="h-4 bg-ink-800 rounded-full w-48 mx-auto" />
+        </div>
+      </div>
     );
   }
 
   if (banners.length === 0) {
     return (
-      <div className="relative h-[70vh] min-h-[500px] flex items-center justify-center bg-ink-900">
-        <div className="text-center px-4">
-          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white font-display mb-4">
-            Active Forever
+      <div className="relative h-[75vh] sm:h-[80vh] md:h-[85vh] lg:h-[88vh] min-h-[580px] flex items-center justify-center bg-gradient-to-br from-ink-950 via-ink-900 to-ink-800">
+        {/* Decorative blobs */}
+        <div className="absolute top-0 right-0 h-80 w-80 bg-amber-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 h-64 w-64 bg-amber-500/5 rounded-full blur-3xl" />
+        <div className="relative text-center px-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/20 border border-amber-400/30 px-3 py-1 text-xs font-bold text-amber-300 mb-5">
+            <Calendar className="h-3 w-3" /> Active Forever
+          </span>
+          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white font-display mb-4 leading-tight">
+            Run · Move · Inspire
           </h1>
-          <p className="text-xl text-ink-300 mb-8">Run · Move · Inspire</p>
-          <Link to="/events" className="btn-primary text-lg px-8 py-4">
-            View Upcoming Events <ArrowRight className="h-5 w-5" />
+          <p className="text-base sm:text-xl text-ink-300 mb-8 max-w-sm mx-auto">
+            Join thousands of runners across India in world-class events.
+          </p>
+          <Link to="/events" className="btn-primary text-sm sm:text-lg px-6 sm:px-8 py-3 sm:py-4 inline-flex">
+            View Upcoming Events <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </Link>
         </div>
       </div>
@@ -57,108 +73,139 @@ function HeroBanner() {
   }
 
   return (
-    <div className="relative h-[80vh] min-h-[550px] overflow-hidden">
-      {banners.map((banner, i) => (
-        <div
-          key={banner.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ${
-            i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-        >
-          <img
-            src={banner.image_url}
-            alt={banner.title}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-950/85 via-ink-950/50 to-ink-950/20" />
-          <div className="absolute inset-0 flex items-center">
-            <div className="container-max">
-              <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/20 backdrop-blur-sm px-4 py-1.5 text-sm font-bold text-amber-300 mb-6">
-                  <Calendar className="h-4 w-4" /> Upcoming Event
-                </span>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white font-display leading-tight mb-4 text-balance">
-                  {banner.title}
-                </h1>
-                <p className="text-lg sm:text-xl text-ink-200 mb-8 leading-relaxed max-w-xl">
-                  {banner.subtitle}
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <Link to={banner.cta_link} className="btn-primary text-lg px-8 py-4">
-                    {banner.cta_text} <ArrowRight className="h-5 w-5" />
-                  </Link>
-                  <Link to="/events" className="btn-outline border-white/30 text-white hover:border-amber-400 hover:text-amber-400 text-lg px-8 py-4">
-                    View All Events
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
+    <div className="overflow-hidden">
 
-      {/* Dots */}
-      {banners.length > 1 && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
-          {banners.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all ${
-                i === current ? 'w-8 bg-amber-500' : 'w-2 bg-white/50 hover:bg-white'
-              }`}
-              aria-label={`Slide ${i + 1}`}
+      {/* ════════════════════════════════════════════════════
+          MOBILE LAYOUT  (hidden on sm+)
+          Full banner poster image
+      ════════════════════════════════════════════════════ */}
+      <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-ink-950">
+        {banners.map((banner, i) => {
+          const bannerContent = (
+            <img
+              src={banner.image_url}
+              alt={banner.title || 'Event Banner'}
+              className="h-full w-full object-cover object-center"
             />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+          );
 
-function StatsSection() {
-  const { ref, visible } = useReveal<HTMLDivElement>();
-  const stats = [
-    { value: 260, suffix: '+', label: 'Events Organized', icon: Trophy },
-    { value: 15, suffix: '+', label: 'Years Experience', icon: CalendarDays },
-    { value: 50000, suffix: '+', label: 'Happy Participants', icon: Users },
-    { value: 25, suffix: '+', label: 'Cities Covered', icon: MapPin },
-    { value: 40, suffix: '+', label: 'Initiatives Launched', icon: Lightbulb },
-  ];
+          return (
+            <div
+              key={banner.id}
+              className={`absolute inset-0 transition-opacity duration-700 ${
+                i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              {banner.cta_link ? (
+                <Link
+                  to={user ? banner.cta_link : `/login?redirect=${banner.cta_link}`}
+                  className="block h-full w-full"
+                >
+                  {bannerContent}
+                </Link>
+              ) : (
+                bannerContent
+              )}
+            </div>
+          );
+        })}
 
-  return (
-    <section ref={ref} className="py-20 bg-ink-950">
-      <div className="container-max">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8">
-          {stats.map((stat, i) => (
-            <StatCounter key={i} stat={stat} start={visible} delay={i * 150} />
-          ))}
-        </div>
+        {/* Mobile slide dots */}
+        {banners.length > 1 && (
+          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+            {banners.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === current
+                    ? 'w-6 bg-amber-400 shadow-[0_0_6px_1px_rgba(251,191,36,0.5)]'
+                    : 'w-1.5 bg-white/60 hover:bg-white/90'
+                }`}
+                aria-label={`Slide ${i + 1}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
-    </section>
-  );
-}
 
-function StatCounter({ stat, start, delay }: { stat: { value: number; suffix: string; label: string; icon: typeof Trophy }; start: boolean; delay: number }) {
-  const [shouldStart, setShouldStart] = useState(false);
-  const count = useCountUp(stat.value, 2000, shouldStart);
+      {/* ════════════════════════════════════════════════════
+          TABLET / DESKTOP LAYOUT  (hidden below sm)
+      ════════════════════════════════════════════════════ */}
+      <div className="hidden sm:block relative h-[80vh] md:h-[85vh] lg:h-[88vh] min-h-[580px]">
+        {banners.map((banner, i) => {
+          const bannerContent = (
+            <>
+              <img
+                src={banner.image_url}
+                alt={banner.title}
+                className="h-full w-full object-cover object-top"
+              />
+              {(banner.title || banner.subtitle) && (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/55 to-ink-950/5" />
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink-950/70 to-transparent" />
 
-  useEffect(() => {
-    if (start) {
-      const t = setTimeout(() => setShouldStart(true), delay);
-      return () => clearTimeout(t);
-    }
-  }, [start, delay]);
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="container-max w-full">
+                      <div className="max-w-xl">
+                        {banner.title && (
+                          <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white font-display leading-tight mb-4 drop-shadow-lg">
+                            {banner.title}
+                          </h1>
+                        )}
+                        {banner.subtitle && (
+                          <p className="text-lg text-ink-200/85 mb-8 leading-relaxed max-w-md drop-shadow">
+                            {banner.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          );
 
-  return (
-    <div className="text-center">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500 mb-4">
-        <stat.icon className="h-6 w-6" />
+          return (
+            <div
+              key={banner.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              {banner.cta_link ? (
+                <Link
+                  to={user ? banner.cta_link : `/login?redirect=${banner.cta_link}`}
+                  className="block h-full w-full"
+                >
+                  {bannerContent}
+                </Link>
+              ) : (
+                bannerContent
+              )}
+            </div>
+          );
+        })}
+
+        {/* Desktop slide dots */}
+        {banners.length > 1 && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {banners.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === current
+                    ? 'w-8 bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.5)]'
+                    : 'w-2 bg-white/40 hover:bg-white/70'
+                }`}
+                aria-label={`Slide ${i + 1}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
-      <div className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white">
-        {count.toLocaleString('en-IN')}{stat.suffix}
-      </div>
-      <div className="mt-2 text-sm text-ink-400 font-medium">{stat.label}</div>
     </div>
   );
 }
@@ -166,30 +213,69 @@ function StatCounter({ stat, start, delay }: { stat: { value: number; suffix: st
 function UpcomingEventsSection() {
   const { events, loading } = useEvents();
   const { ref, visible } = useReveal<HTMLDivElement>();
-  const upcoming = events.filter(e => e.status === 'open' || e.status === 'upcoming').slice(0, 3);
+  const upcoming = events.filter(e => e.status === 'open' || e.status === 'upcoming').slice(0, 4);
 
   return (
-    <section ref={ref} className={`py-20 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-16 sm:py-20 lg:py-24 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-12 gap-4">
+        {/* Section Header: Refined typography, balanced hierarchy, and aligned action button */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-10 sm:mb-12 gap-5">
           <div>
-            <span className="eyebrow mb-3"><Calendar className="h-4 w-4" /> What's Next</span>
-            <h2 className="section-title">Upcoming Events</h2>
-            <p className="section-subtitle">Find your next challenge and register today</p>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 mb-2.5">
+              <Calendar className="h-3.5 w-3.5" />
+              <span>What's Next</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-ink-950 tracking-tight leading-tight">
+              Upcoming Events
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-ink-500 max-w-xl font-normal leading-relaxed">
+              Find your next challenge and register today
+            </p>
           </div>
-          <Link to="/events" className="btn-outline shrink-0">
-            View All Events <ArrowRight className="h-4 w-4" />
+
+          <Link
+            to="/events"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-700 bg-white border border-ink-200/90 hover:border-amber-500 hover:text-amber-600 hover:shadow-xs transition-all duration-200 shrink-0"
+          >
+            <span>View All Events</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
 
+        {/* Event Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="card h-96 animate-pulse bg-ink-100" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {[1, 2, 3, 4].map(i => (
+              <div
+                key={i}
+                className="flex flex-col h-full bg-white rounded-2xl border border-ink-100/80 overflow-hidden shadow-xs animate-pulse"
+              >
+                <div className="aspect-[16/10] w-full bg-ink-100" />
+                <div className="p-5 flex flex-col flex-1 justify-between">
+                  <div>
+                    <div className="h-3 w-24 bg-ink-100 rounded mb-2.5" />
+                    <div className="h-5 w-4/5 bg-ink-100 rounded mb-1.5" />
+                    <div className="h-5 w-3/5 bg-ink-100 rounded mb-3" />
+                    <div className="h-3.5 w-28 bg-ink-100 rounded" />
+                  </div>
+                  <div className="mt-4 pt-3.5 border-t border-ink-100/70 flex items-center justify-between">
+                    <div className="h-3.5 w-20 bg-ink-100 rounded" />
+                    <div className="h-3.5 w-24 bg-ink-100 rounded" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
+        ) : upcoming.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-2xl border border-ink-100/80 p-8 shadow-xs">
+            <Calendar className="h-10 w-10 text-ink-300 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-ink-800">No upcoming events currently scheduled</h3>
+            <p className="text-sm text-ink-500 mt-1 max-w-sm mx-auto">
+              Check back soon for new marathon and race announcements.
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {upcoming.map(event => (
               <EventCard key={event.id} event={event} />
             ))}
@@ -331,9 +417,8 @@ function GalleryPreview() {
             {allImages.map((img, i) => (
               <div
                 key={img.id}
-                className={`group relative overflow-hidden rounded-2xl ${
-                  i === 0 || i === 3 ? 'row-span-2 h-full min-h-[300px]' : 'h-48'
-                }`}
+                className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 3 ? 'row-span-2 h-full min-h-[300px]' : 'h-48'
+                  }`}
               >
                 <img
                   src={img.url}
@@ -417,7 +502,7 @@ function ContactCTA() {
               Active Forever community.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link to="/events" className="btn-primary text-lg px-8 py-4">
+              <Link to="/register" className="btn-primary text-lg px-8 py-4">
                 Register Now <ArrowRight className="h-5 w-5" />
               </Link>
               <Link to="/contact" className="btn-outline border-white/30 text-white hover:border-amber-400 hover:text-amber-400 text-lg px-8 py-4">
@@ -435,7 +520,6 @@ export default function Home() {
   return (
     <>
       <HeroBanner />
-      <StatsSection />
       <UpcomingEventsSection />
       <AboutSection />
       <ServicesSection />

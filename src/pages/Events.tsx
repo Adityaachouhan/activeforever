@@ -107,24 +107,42 @@ export default function Events() {
 
         {/* Events grid */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map(i => (
-              <div key={i} className="card h-96 animate-pulse bg-ink-100" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+              <div
+                key={i}
+                className="flex flex-col h-full bg-white rounded-2xl border border-ink-100/80 overflow-hidden shadow-xs animate-pulse"
+              >
+                <div className="aspect-[16/10] w-full bg-ink-100" />
+                <div className="p-5 flex flex-col flex-1 justify-between">
+                  <div>
+                    <div className="h-3 w-24 bg-ink-100 rounded mb-2.5" />
+                    <div className="h-5 w-4/5 bg-ink-100 rounded mb-1.5" />
+                    <div className="h-5 w-3/5 bg-ink-100 rounded mb-3" />
+                    <div className="h-3.5 w-28 bg-ink-100 rounded" />
+                  </div>
+                  <div className="mt-4 pt-3.5 border-t border-ink-100/70 flex items-center justify-between">
+                    <div className="h-3.5 w-20 bg-ink-100 rounded" />
+                    <div className="h-3.5 w-24 bg-ink-100 rounded" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20">
+          <div className="text-center py-20 bg-white rounded-2xl border border-ink-100/80 p-8 shadow-xs">
             <SlidersHorizontal className="h-12 w-12 text-ink-300 mx-auto mb-4" />
-            <p className="text-ink-500 font-medium">No events match your filters</p>
+            <p className="text-ink-600 font-semibold text-lg">No events match your filters</p>
+            <p className="text-ink-400 text-sm mt-1">Try adjusting your search or filter options</p>
             <button
               onClick={() => { setSearch(''); setCityFilter('all'); setTypeFilter('all'); setStatusFilter('all'); }}
-              className="btn-ghost mt-4"
+              className="btn-outline mt-6 text-sm"
             >
               Clear Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {filtered.map(event => (
               <EventCard key={event.id} event={event} />
             ))}

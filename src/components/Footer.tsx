@@ -3,7 +3,7 @@ import { MapPin, Phone, Mail, Instagram, Facebook, Youtube, Twitter, Send } from
 
 export function Footer() {
   return (
-    <footer className="bg-ink-950 text-ink-200">
+    <footer className="bg-ink-950 text-ink-200 print:hidden">
       <div className="container-max py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
@@ -40,6 +40,7 @@ export function Footer() {
               {[
                 { label: 'About Us', to: '/about' },
                 { label: 'Upcoming Events', to: '/events' },
+                { label: 'Register for a Run', to: '/register' },
                 { label: 'Gallery', to: '/gallery' },
                 { label: 'Contact', to: '/contact' },
               ].map((link) => (

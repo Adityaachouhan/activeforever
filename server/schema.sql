@@ -104,17 +104,23 @@ CREATE TABLE IF NOT EXISTS registrations (
   emergency_contact_2_relation text DEFAULT '',
   hear_about text DEFAULT '',
   transport_mode text DEFAULT '',
+  blood_group text DEFAULT '',
+  tshirt_size text DEFAULT '',
   consent_medical boolean DEFAULT false,
   consent_waiver boolean DEFAULT false,
   consent_true_info boolean DEFAULT false,
   consent_emergency_care boolean DEFAULT false,
   consent_whatsapp boolean DEFAULT false,
+  consent_marketing boolean DEFAULT false,
   created_at timestamptz DEFAULT now()
 );
 
 ALTER TABLE registrations
   ADD COLUMN IF NOT EXISTS iia_member boolean,
-  ADD COLUMN IF NOT EXISTS iia_membership_number text NOT NULL DEFAULT '';
+  ADD COLUMN IF NOT EXISTS iia_membership_number text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS blood_group text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS tshirt_size text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS consent_marketing boolean DEFAULT false;
 
 -- Banners
 CREATE TABLE IF NOT EXISTS banners (

@@ -1,8 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
-import { Calendar, MapPin, Clock, Users, ArrowRight, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calendar, MapPin, Clock, Users, ArrowRight, CheckCircle, ChevronDown, ChevronUp, Medal, Shirt, Tag, Coffee } from 'lucide-react';
 import { useState } from 'react';
 import { useEvent } from '@/lib/queries';
-import { useAuth } from '@/lib/auth-context';
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-IN', {
@@ -20,7 +19,6 @@ const FAQS = [
 export default function EventDetail() {
   const { slug } = useParams();
   const { event, loading } = useEvent(slug);
-  const { user } = useAuth();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   if (loading) {
@@ -43,6 +41,41 @@ export default function EventDetail() {
   }
 
   const isRegistrationOpen = event.status === 'open';
+
+  const registrationCard = (
+    <div className="card p-6">
+      <div className="mb-4">
+        <span className={`badge ${isRegistrationOpen ? 'bg-green-100 text-green-700' : 'bg-ink-100 text-ink-500'}`}>
+          {event.status === 'open' ? 'Registration Open' : event.status}
+        </span>
+      </div>
+      <h3 className="text-lg font-display font-bold text-ink-900 mb-2">Register for this Event</h3>
+      <p className="text-sm text-ink-500 mb-6">
+        {isRegistrationOpen
+          ? 'Complete your registration in a few simple steps.'
+          : 'Registration is currently closed for this event.'}
+      </p>
+
+      {isRegistrationOpen ? (
+        <Link
+          to={`/register/${event.slug}`}
+          className="btn-primary w-full mb-3"
+        >
+          Register Now <ArrowRight className="h-4 w-4" />
+        </Link>
+      ) : (
+        <button disabled className="btn-primary w-full mb-3 opacity-50 cursor-not-allowed">
+          Registration Closed
+        </button>
+      )}
+
+      {event.reg_close_date && (
+        <p className="text-xs text-ink-400 text-center">
+          Closes on {formatDate(event.reg_close_date)}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-ink-50">
@@ -68,6 +101,11 @@ export default function EventDetail() {
       </div>
 
       <div className="container-max py-10">
+        {/* Registration Card at top on mobile & tablet */}
+        <div className="lg:hidden mb-8">
+          {registrationCard}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
@@ -75,6 +113,46 @@ export default function EventDetail() {
             <section className="card p-8">
               <h2 className="text-2xl font-display font-bold text-ink-900 mb-4">About This Event</h2>
               <p className="text-ink-600 leading-relaxed">{event.description}</p>
+            </section>
+
+            {/* What You'll Get */}
+            <section className="card p-8">
+              <h2 className="text-2xl font-display font-bold text-ink-900 mb-2">What You'll Get</h2>
+              <p className="text-ink-500 text-sm mb-6">Every registered participant receives the following exclusive goodies:</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {/* Finisher Medal */}
+                <div className="flex flex-col items-center text-center p-5 rounded-2xl bg-gradient-to-b from-amber-50 to-white border border-amber-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+                  <div className="h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center mb-3">
+                    <Medal className="h-6 w-6 text-amber-500" />
+                  </div>
+                  <span className="font-semibold text-ink-900 text-sm">Finisher Medal</span>
+                  <span className="text-xs text-ink-400 mt-1">For every finisher</span>
+                </div>
+                {/* T-Shirt */}
+                <div className="flex flex-col items-center text-center p-5 rounded-2xl bg-gradient-to-b from-teal-50 to-white border border-teal-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+                  <div className="h-12 w-12 rounded-full bg-teal-100 flex items-center justify-center mb-3">
+                    <Shirt className="h-6 w-6 text-teal-600" />
+                  </div>
+                  <span className="font-semibold text-ink-900 text-sm">T-Shirt</span>
+                  <span className="text-xs text-ink-400 mt-1">Official event tee</span>
+                </div>
+                {/* BIB */}
+                <div className="flex flex-col items-center text-center p-5 rounded-2xl bg-gradient-to-b from-violet-50 to-white border border-violet-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+                  <div className="h-12 w-12 rounded-full bg-violet-100 flex items-center justify-center mb-3">
+                    <Tag className="h-6 w-6 text-violet-600" />
+                  </div>
+                  <span className="font-semibold text-ink-900 text-sm">BIB</span>
+                  <span className="text-xs text-ink-400 mt-1">Your race number</span>
+                </div>
+                {/* Refreshment */}
+                <div className="flex flex-col items-center text-center p-5 rounded-2xl bg-gradient-to-b from-orange-50 to-white border border-orange-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+                  <div className="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center mb-3">
+                    <Coffee className="h-6 w-6 text-orange-500" />
+                  </div>
+                  <span className="font-semibold text-ink-900 text-sm">Refreshment</span>
+                  <span className="text-xs text-ink-400 mt-1">Post-race goodies</span>
+                </div>
+              </div>
             </section>
 
             {/* Categories */}
@@ -149,38 +227,9 @@ export default function EventDetail() {
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
-              {/* Registration Card */}
-              <div className="card p-6">
-                <div className="mb-4">
-                  <span className={`badge ${isRegistrationOpen ? 'bg-green-100 text-green-700' : 'bg-ink-100 text-ink-500'}`}>
-                    {event.status === 'open' ? 'Registration Open' : event.status}
-                  </span>
-                </div>
-                <h3 className="text-lg font-display font-bold text-ink-900 mb-2">Register for this Event</h3>
-                <p className="text-sm text-ink-500 mb-6">
-                  {isRegistrationOpen
-                    ? 'Complete your registration in a few simple steps.'
-                    : 'Registration is currently closed for this event.'}
-                </p>
-
-                {isRegistrationOpen ? (
-                  <Link
-                    to={user ? `/register/${event.slug}` : '/login'}
-                    className="btn-primary w-full mb-3"
-                  >
-                    {user ? 'Register Now' : 'Sign In to Register'} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <button disabled className="btn-primary w-full mb-3 opacity-50 cursor-not-allowed">
-                    Registration Closed
-                  </button>
-                )}
-
-                {event.reg_close_date && (
-                  <p className="text-xs text-ink-400 text-center">
-                    Closes on {formatDate(event.reg_close_date)}
-                  </p>
-                )}
+              {/* Registration Card (desktop) */}
+              <div className="hidden lg:block">
+                {registrationCard}
               </div>
 
               {/* Event Info */}

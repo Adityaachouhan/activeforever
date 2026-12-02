@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Activity, Phone, ArrowRight, ShieldCheck, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { auth } from '../firebase';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
@@ -15,6 +15,9 @@ declare global {
 export default function Login() {
   const { verifyFirebaseOtp, refreshProfile } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const redirectTo = searchParams.get('redirect') || '/events';
 
   const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
   const [mobile, setMobile] = useState('');
@@ -147,9 +150,9 @@ export default function Login() {
         return;
       }
 
-      // Complete session and navigate
+      // Complete session and navigate (back to redirect URL or events)
       await refreshProfile();
-      navigate('/events');
+      navigate(redirectTo);
     } catch (err: any) {
       console.error('Firebase confirm OTP error:', err);
       let userMsg = 'Invalid or expired OTP. Please check and try again.';

@@ -64,6 +64,7 @@ export default function AdminLayout() {
               <Link
                 key={link.to}
                 to={link.to}
+                onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                   isActive ? 'bg-amber-500 text-ink-950' : 'text-ink-400 hover:bg-ink-800 hover:text-white'
                 }`}
@@ -97,7 +98,7 @@ export default function AdminLayout() {
       )}
 
       {/* Main */}
-      <div className="flex-1 lg:ml-64">
+      <div className="flex-1 min-w-0 lg:ml-64">
         {/* Mobile header */}
         <div className="lg:hidden flex items-center justify-between bg-ink-950 text-white p-4 sticky top-0 z-30">
           <button onClick={() => setSidebarOpen(true)} className="text-white">

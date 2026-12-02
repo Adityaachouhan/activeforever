@@ -1,77 +1,76 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, ArrowRight } from 'lucide-react';
+import { Calendar, ArrowRight } from 'lucide-react';
 import type { EventObj } from '@/types';
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+function formatEventDate(dateStr: string) {
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return dateStr;
+  }
 }
 
 export function EventCard({ event }: { event: EventObj }) {
-  const typeBadge = {
-    'on-ground': { label: 'On-Ground', class: 'bg-amber-100 text-amber-700' },
-    virtual: { label: 'Virtual', class: 'bg-teal-100 text-teal-700' },
-    both: { label: 'On-Ground + Virtual', class: 'bg-ink-100 text-ink-700' },
-  };
-
-  const statusBadge = {
-    open: 'bg-green-100 text-green-700',
-    upcoming: 'bg-blue-100 text-blue-700',
-    closed: 'bg-red-100 text-red-700',
-    completed: 'bg-ink-100 text-ink-500',
-  };
+  const categoryCount = event.categories?.length || 0;
 
   return (
     <Link
       to={`/events/${event.slug}`}
-      className="card group overflow-hidden hover:shadow-card-hover hover:-translate-y-1"
+      className="group flex flex-col h-full bg-white rounded-2xl border border-ink-100/90 hover:border-ink-200 shadow-[0_1px_3px_0_rgba(14,26,48,0.03),0_4px_12px_0_rgba(14,26,48,0.02)] hover:shadow-[0_10px_25px_-5px_rgba(14,26,48,0.08),0_4px_10px_-2px_rgba(14,26,48,0.03)] hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
     >
-      <div className="relative h-56 overflow-hidden">
+      {/* 1. Event Image: Fixed aspect ratio, object-fit cover, aligned with top corners */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-100/70">
         <img
           src={event.banner_image}
           alt={event.name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/20 to-transparent" />
-        <div className="absolute top-3 left-3 flex gap-2">
-          <span className={`badge ${typeBadge[event.event_type].class}`}>
-            {typeBadge[event.event_type].label}
-          </span>
-        </div>
-        <div className="absolute top-3 right-3">
-          <span className={`badge ${statusBadge[event.status]} capitalize`}>
-            {event.status}
-          </span>
-        </div>
-        <div className="absolute bottom-3 left-3 right-3">
-          <h3 className="text-white font-display font-bold text-lg leading-tight">{event.name}</h3>
-        </div>
       </div>
 
-      <div className="p-5">
-        <div className="flex items-center gap-4 text-sm text-ink-500 mb-4">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-amber-500" />
-            {formatDate(event.date)}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <MapPin className="h-4 w-4 text-amber-500" />
-            {event.city}
-          </span>
+      {/* 2. Event Information: Consistent padding and aligned slots */}
+      <div className="p-5 flex flex-col flex-1 justify-between">
+        <div>
+          {/* Location Kicker: Clean uppercase editorial typography */}
+          <div className="h-4 flex items-center mb-1.5">
+            <p
+              className="text-[11px] font-semibold tracking-wider uppercase text-ink-400 truncate"
+              title={event.city}
+            >
+              {event.city}
+            </p>
+          </div>
+
+          {/* Event Title */}
+          <h3
+            className="font-display font-bold text-base sm:text-[17px] text-ink-950 group-hover:text-amber-600 transition-colors leading-snug line-clamp-2 mb-2"
+            title={event.name}
+          >
+            {event.name}
+          </h3>
+
+          {/* Event Date: Clean, understated format without loud badges */}
+          <div className="flex items-center gap-1.5 text-xs text-ink-500 font-medium">
+            <Calendar className="h-3.5 w-3.5 text-ink-400 shrink-0" />
+            <span>{formatEventDate(event.date)}</span>
+          </div>
         </div>
 
-        <p className="text-sm text-ink-600 line-clamp-2 mb-4">{event.description}</p>
-
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-ink-700">
-            {event.categories?.length || 0} Categories
+        {/* 3. Card Footer: Subtle divider, understated categories, elegant View Details */}
+        <div className="mt-4 pt-3.5 border-t border-ink-100/70 flex items-center justify-between">
+          <span className="text-xs font-medium text-ink-400">
+            {categoryCount} {categoryCount === 1 ? 'Category' : 'Categories'}
           </span>
-          <span className="flex items-center gap-1 text-sm font-semibold text-amber-600 group-hover:gap-2 transition-all">
-            View Details <ArrowRight className="h-4 w-4" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 group-hover:text-amber-700 transition-colors">
+            <span>View Details</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
           </span>
         </div>
       </div>

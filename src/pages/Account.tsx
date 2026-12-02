@@ -85,6 +85,8 @@ Email: ${reg.email}
 Mobile: ${reg.mobile}
 Gender: ${reg.gender}
 Date of Birth: ${reg.dob}
+Blood Group: ${reg.blood_group || 'N/A'}
+T-Shirt Size: ${reg.tshirt_size || 'N/A'}
 City: ${reg.city}, ${reg.state}
 
 Amount Paid: Rs. ${reg.amount_paid}

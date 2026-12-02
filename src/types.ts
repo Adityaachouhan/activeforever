@@ -123,11 +123,14 @@ export interface Registration {
   emergency_contact_2_relation: string;
   hear_about: string;
   transport_mode: string;
+  blood_group?: string;
+  tshirt_size?: string;
   consent_medical: boolean;
   consent_waiver: boolean;
   consent_true_info: boolean;
   consent_emergency_care: boolean;
   consent_whatsapp: boolean;
+  consent_marketing?: boolean;
   created_at: string;
 }
 

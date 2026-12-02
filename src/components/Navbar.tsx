@@ -25,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { label: 'Events', to: '/events' },
+  { label: 'Register', to: '/register' },
   {
     label: 'News & Media',
     children: [
@@ -69,7 +70,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 print:hidden ${
         scrolled ? 'bg-white/95 backdrop-blur-md shadow-card' : 'bg-white/80 backdrop-blur-sm'
       }`}
     >
