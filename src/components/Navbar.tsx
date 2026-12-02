@@ -31,7 +31,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: 'Gallery', to: '/gallery' },
       { label: 'Event Media', to: '/news-media/event-media' },
-      { label: 'Event Story', to: '/news-media/event-story' },
+      // { label: 'Event Story', to: '/news-media/event-story' },
     ],
   },
   { label: 'Winners Story', to: '/winners-story' },
@@ -126,7 +126,7 @@ export function Navbar() {
         {/* Right actions */}
         <div className="flex items-center gap-3">
           {/* User menu */}
-          {user ? (
+          {user && (
             <div className="relative hidden lg:block" ref={userMenuRef}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -162,10 +162,6 @@ export function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <Link to="/login" className="hidden lg:inline-flex btn-primary text-sm px-5 py-2.5">
-              Sign In
-            </Link>
           )}
 
           {/* Mobile menu button */}
@@ -225,30 +221,24 @@ export function Navbar() {
             )}
 
             {/* User section */}
-            <div className="pt-3 border-t border-ink-100">
-              {user ? (
-                <>
-                  <Link to="/account" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700">
-                    <User className="h-4 w-4" /> My Account
-                  </Link>
-                  {user.role === 'admin' || user.role === 'staff' ? (
-                    <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700">
-                      <Shield className="h-4 w-4" /> Admin Panel
-                    </Link>
-                  ) : null}
-                  <button
-                    onClick={() => signOut()}
-                    className="flex w-full items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700"
-                  >
-                    <LogOut className="h-4 w-4" /> Sign Out
-                  </button>
-                </>
-              ) : (
-                <Link to="/login" className="block px-4 py-3 rounded-xl bg-amber-500 text-white font-semibold text-center">
-                  Sign In
+            {user && (
+              <div className="pt-3 border-t border-ink-100">
+                <Link to="/account" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700">
+                  <User className="h-4 w-4" /> My Account
                 </Link>
-              )}
-            </div>
+                {user.role === 'admin' || user.role === 'staff' ? (
+                  <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700">
+                    <Shield className="h-4 w-4" /> Admin Panel
+                  </Link>
+                ) : null}
+                <button
+                  onClick={() => signOut()}
+                  className="flex w-full items-center gap-3 px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700"
+                >
+                  <LogOut className="h-4 w-4" /> Sign Out
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

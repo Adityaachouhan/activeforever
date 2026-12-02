@@ -15,7 +15,7 @@ import Register from '@/pages/Register';
 import NotFound from '@/pages/NotFound';
 import WinnersStory from '@/pages/WinnersStory';
 import EventMedia from '@/pages/EventMedia';
-import EventStory from '@/pages/EventStory';
+// import EventStory from '@/pages/EventStory';
 
 import AdminLayout from '@/pages/admin/AdminLayout';
 import AdminLogin from '@/pages/admin/AdminLogin';
@@ -26,7 +26,7 @@ import AdminCategories from '@/pages/admin/AdminCategories';
 import AdminRegistrations from '@/pages/admin/AdminRegistrations';
 import AdminGallery from '@/pages/admin/AdminGallery';
 import AdminEventMedia from '@/pages/admin/AdminEventMedia';
-import AdminEventStories from '@/pages/admin/AdminEventStories';
+// import AdminEventStories from '@/pages/admin/AdminEventStories';
 import AdminWinnersStories from '@/pages/admin/AdminWinnersStories';
 import AdminUsers from '@/pages/admin/AdminUsers';
 import AdminTestimonials from '@/pages/admin/AdminTestimonials';
@@ -47,7 +47,7 @@ function App() {
 
           <Route path="/winners-story" element={<PublicLayout><WinnersStory /></PublicLayout>} />
           <Route path="/news-media/event-media" element={<PublicLayout><EventMedia /></PublicLayout>} />
-          <Route path="/news-media/event-story" element={<PublicLayout><EventStory /></PublicLayout>} />
+          {/* <Route path="/news-media/event-story" element={<PublicLayout><EventStory /></PublicLayout>} /> */}
 
           <Route path="/login" element={<PublicLayout><Login /></PublicLayout>} />
           <Route path="/account" element={<PublicLayout><Account /></PublicLayout>} />
@@ -64,7 +64,7 @@ function App() {
             <Route path="registrations" element={<AdminRegistrations />} />
             <Route path="gallery" element={<AdminGallery />} />
             <Route path="event-media" element={<AdminEventMedia />} />
-            <Route path="event-stories" element={<AdminEventStories />} />
+            {/* <Route path="event-stories" element={<AdminEventStories />} /> */}
             <Route path="winners-stories" element={<AdminWinnersStories />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="testimonials" element={<AdminTestimonials />} />

@@ -18,7 +18,7 @@ const EVENT_MEDIA = [
     event: 'Jamshedpur Night Run',
     year: 2024,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '4:32',
     description: 'Relive the electrifying atmosphere of our flagship night run with 10,000+ participants.',
   },
@@ -28,7 +28,7 @@ const EVENT_MEDIA = [
     event: 'Jamshedpur Marathon',
     year: 2024,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/2834917/pexels-photo-2834917.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '6:15',
     description: 'The raw emotion of crossing the finish line — tears, smiles, and pure triumph.',
   },
@@ -38,7 +38,7 @@ const EVENT_MEDIA = [
     event: 'Active Forever Cyclothon',
     year: 2024,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/239379/pexels-photo-239379.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '8:02',
     description: 'Follow our riders through the scenic streets of Jamshedpur in this epic cyclothon.',
   },
@@ -48,7 +48,7 @@ const EVENT_MEDIA = [
     event: 'International Yoga Day',
     year: 2024,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/3822906/pexels-photo-3822906.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '5:44',
     description: 'Thousands gather for a sunrise yoga session at Jubilee Park.',
   },
@@ -58,7 +58,7 @@ const EVENT_MEDIA = [
     event: 'Jamshedpur Half Marathon',
     year: 2023,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/1461734/pexels-photo-1461734.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '7:20',
     description: 'A cinematic recap of our half marathon featuring elite and amateur runners alike.',
   },
@@ -68,31 +68,20 @@ const EVENT_MEDIA = [
     event: 'Dream Run',
     year: 2023,
     type: 'video',
-    thumbnail: 'https://images.pexels.com/photos/1452701/pexels-photo-1452701.jpeg?auto=compress&cs=tinysrgb&h=400&w=700',
+    thumbnail: '',
     duration: '3:58',
     description: 'Families, kids, and first-timers share the joy of running together.',
   },
-];
-
-const PHOTOS: EventPhoto[] = [
-  { id: 1, src: 'https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Night Run Start Line 2024' },
-  { id: 2, src: 'https://images.pexels.com/photos/2834917/pexels-photo-2834917.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Marathon Finish 2024' },
-  { id: 3, src: 'https://images.pexels.com/photos/3764011/pexels-photo-3764011.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Awards Ceremony 2024' },
-  { id: 4, src: 'https://images.pexels.com/photos/239379/pexels-photo-239379.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Cyclothon 2024' },
-  { id: 5, src: 'https://images.pexels.com/photos/3822906/pexels-photo-3822906.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Yoga Day Sunrise Session' },
-  { id: 6, src: 'https://images.pexels.com/photos/1461734/pexels-photo-1461734.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Half Marathon Route 2023' },
-  { id: 7, src: 'https://images.pexels.com/photos/1552106/pexels-photo-1552106.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Elite Runners 2023' },
-  { id: 8, src: 'https://images.pexels.com/photos/1452701/pexels-photo-1452701.jpeg?auto=compress&cs=tinysrgb&h=500&w=700', caption: 'Dream Run Families 2023' },
 ];
 
 export default function EventMedia() {
   const [activeTab, setActiveTab] = useState<'videos' | 'photos'>('videos');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [playingId, setPlayingId] = useState<number | null>(null);
-  const [uploadedPhotos, setUploadedPhotos] = useState<EventPhoto[]>([]);
+  const [photos, setPhotos] = useState<EventPhoto[]>([]);
+  const [loadingPhotos, setLoadingPhotos] = useState(true);
 
   const { ref, visible } = useReveal<HTMLDivElement>();
-  const photos = [...PHOTOS, ...uploadedPhotos];
 
   useEffect(() => {
     api
@@ -102,9 +91,10 @@ export default function EventMedia() {
       .then(({ data, error }) => {
         if (error) {
           console.error('Could not load event media:', error);
+          setLoadingPhotos(false);
           return;
         }
-        setUploadedPhotos((data || []).map((image: {
+        setPhotos((data || []).map((image: {
           id: string;
           image_url: string;
           caption: string | null;
@@ -117,16 +107,17 @@ export default function EventMedia() {
           event_name: image.event_name || '',
           year: image.year,
         })));
+        setLoadingPhotos(false);
       });
   }, []);
 
   const closeLightbox = () => setLightboxIndex(null);
   const prevPhoto = () => {
-    if (lightboxIndex === null) return;
+    if (lightboxIndex === null || photos.length === 0) return;
     setLightboxIndex((lightboxIndex - 1 + photos.length) % photos.length);
   };
   const nextPhoto = () => {
-    if (lightboxIndex === null) return;
+    if (lightboxIndex === null || photos.length === 0) return;
     setLightboxIndex((lightboxIndex + 1) % photos.length);
   };
 
@@ -134,11 +125,6 @@ export default function EventMedia() {
     <div className="min-h-screen bg-ink-50">
       {/* Hero */}
       <div className="relative h-[42vh] min-h-[340px] overflow-hidden bg-ink-950">
-        <img
-          src="https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&h=800&w=1400"
-          alt="Event Media"
-          className="h-full w-full object-cover opacity-25"
-        />
         <div className="absolute inset-0 bg-gradient-to-b from-ink-950/50 via-transparent to-ink-950/70" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center px-4">
@@ -186,13 +172,15 @@ export default function EventMedia() {
                   className="card overflow-hidden group cursor-pointer hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
                   onClick={() => setPlayingId(playingId === media.id ? null : media.id)}
                 >
-                  <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={media.thumbnail}
-                      alt={media.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      loading="lazy"
-                    />
+                  <div className="relative h-48 overflow-hidden bg-ink-900">
+                    {media.thumbnail && (
+                      <img
+                        src={media.thumbnail}
+                        alt={media.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        loading="lazy"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-ink-950/40 group-hover:bg-ink-950/60 transition-colors flex items-center justify-center">
                       <div className="h-14 w-14 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Play className="h-6 w-6 text-white fill-white ml-0.5" />
@@ -224,31 +212,41 @@ export default function EventMedia() {
             <div className="flex items-center gap-3 mb-8">
               <span className="eyebrow">🖼️ Event Photos</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {photos.map((photo, i) => (
-                <button
-                  key={`${photo.id}-${i}`}
-                  onClick={() => setLightboxIndex(i)}
-                  className="group relative overflow-hidden rounded-2xl h-48 hover:shadow-card-hover transition-all"
-                >
-                  <img
-                    src={photo.src}
-                    alt={photo.caption}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-ink-950/0 group-hover:bg-ink-950/50 transition-colors" />
-                  <p className="absolute bottom-3 left-3 right-3 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                    {photo.caption}
-                  </p>
-                  {photo.year && (
-                    <span className="absolute top-3 left-3 bg-ink-950/70 text-white text-xs font-semibold px-2 py-1 rounded-lg">
-                      {photo.year}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
+            {loadingPhotos ? (
+              <div className="flex justify-center py-12">
+                <div className="h-8 w-8 rounded-full border-4 border-amber-500 border-t-transparent animate-spin" />
+              </div>
+            ) : photos.length === 0 ? (
+              <div className="card p-10 text-center text-ink-500">
+                No event photos uploaded yet.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {photos.map((photo, i) => (
+                  <button
+                    key={`${photo.id}-${i}`}
+                    onClick={() => setLightboxIndex(i)}
+                    className="group relative overflow-hidden rounded-2xl h-48 hover:shadow-card-hover transition-all"
+                  >
+                    <img
+                      src={photo.src}
+                      alt={photo.caption}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-ink-950/0 group-hover:bg-ink-950/50 transition-colors" />
+                    <p className="absolute bottom-3 left-3 right-3 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                      {photo.caption}
+                    </p>
+                    {photo.year && (
+                      <span className="absolute top-3 left-3 bg-ink-950/70 text-white text-xs font-semibold px-2 py-1 rounded-lg">
+                        {photo.year}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

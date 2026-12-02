@@ -80,8 +80,10 @@ export default function EventDetail() {
   return (
     <div className="min-h-screen bg-ink-50">
       {/* Hero Banner */}
-      <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
-        <img src={event.banner_image} alt={event.name} className="h-full w-full object-cover" />
+      <div className="relative h-[50vh] min-h-[400px] overflow-hidden bg-ink-950">
+        {event.banner_image && (
+          <img src={event.banner_image} alt={event.name} className="h-full w-full object-cover" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/40 to-ink-950/20" />
         <div className="absolute bottom-0 left-0 right-0 pb-10">
           <div className="container-max">

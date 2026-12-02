@@ -30,8 +30,10 @@ export default function RaceCategoryPage() {
   return (
     <div className="min-h-screen bg-ink-50">
       {/* Banner */}
-      <div className="relative h-[40vh] min-h-[320px] overflow-hidden">
-        <img src={category.banner_image} alt={category.name} className="h-full w-full object-cover" />
+      <div className="relative h-[40vh] min-h-[320px] overflow-hidden bg-ink-950">
+        {category.banner_image && (
+          <img src={category.banner_image} alt={category.name} className="h-full w-full object-cover" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/40 to-ink-950/20" />
         <div className="absolute bottom-0 left-0 right-0 pb-8">
           <div className="container-max">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { readImageFile } from '@/lib/image-upload';
@@ -20,7 +20,9 @@ export default function AdminEventMedia() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadImages = async () => {
     const { data, error: queryError } = await api
@@ -45,11 +47,14 @@ export default function AdminEventMedia() {
     if (!file) return;
 
     setError('');
+    setProcessingImage(true);
     try {
       setImageUrl(await readImageFile(file));
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
       event.target.value = '';
+    } finally {
+      setProcessingImage(false);
     }
   };
 
@@ -62,7 +67,7 @@ export default function AdminEventMedia() {
 
     setSaving(true);
     setError('');
-    const { error: insertError } = await api.from('event_media').insert({
+    const { data: inserted, error: insertError } = await api.from('event_media').insert({
       image_url: imageUrl,
       caption: caption.trim(),
       event_name: eventName.trim(),
@@ -75,10 +80,15 @@ export default function AdminEventMedia() {
       return;
     }
 
+    if (inserted) {
+      setImages((current) => [inserted as EventMediaImage, ...current]);
+    }
     setImageUrl('');
     setCaption('');
     setEventName('');
-    await loadImages();
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const deleteImage = async (id: string) => {
@@ -101,8 +111,10 @@ export default function AdminEventMedia() {
       <form onSubmit={addImage} className="card p-5 mb-8 space-y-4 max-w-2xl">
         <div>
           <label className="label-field" htmlFor="event-media-image">Image *</label>
-          <input id="event-media-image" type="file" accept="image/*" onChange={handleImageChange} className="file-input" />
-          <p className="text-xs text-ink-400 mt-1">Images only, up to 5MB.</p>
+          <input ref={fileInputRef} id="event-media-image" type="file" accept="image/*" onChange={handleImageChange} className="file-input" />
+          <p className="text-xs text-ink-400 mt-1">
+            {processingImage ? 'Optimizing image…' : 'Images only, up to 10MB (auto-optimized).'}
+          </p>
         </div>
         {imageUrl && <img src={imageUrl} alt="Event media preview" className="h-40 w-full rounded-xl object-cover" />}
         <div className="grid sm:grid-cols-2 gap-4">
@@ -120,7 +132,7 @@ export default function AdminEventMedia() {
           <input id="event-media-year" type="number" min="1900" max="2200" value={year} onChange={(e) => setYear(Number(e.target.value))} className="input-field" />
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
+        <button type="submit" disabled={saving || processingImage} className="btn-primary disabled:opacity-60">
           <ImagePlus className="h-4 w-4" /> {saving ? 'Uploading…' : 'Upload Image'}
         </button>
       </form>

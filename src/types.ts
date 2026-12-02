@@ -1,5 +1,6 @@
 export interface EventCategory {
   id: string;
+  event_id?: string;
   slug: string;
   name: string;
   description: string;

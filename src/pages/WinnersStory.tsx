@@ -25,7 +25,7 @@ const WINNERS: Winner[] = [
     time: '2:28:14',
     city: 'Jamshedpur',
     rank: 1,
-    image: 'https://images.pexels.com/photos/3764011/pexels-photo-3764011.jpeg?auto=compress&cs=tinysrgb&h=400&w=400',
+    image: '',
     quote: 'Crossing that finish line was the proudest moment of my life. Active Forever made it possible.',
   },
   {
@@ -47,7 +47,7 @@ const WINNERS: Winner[] = [
     time: '31:45',
     city: 'Dhanbad',
     rank: 1,
-    image: 'https://images.pexels.com/photos/1552106/pexels-photo-1552106.jpeg?auto=compress&cs=tinysrgb&h=400&w=400',
+    image: '',
     quote: 'The crowd energy at Jamshedpur Night Run is unmatched. It pushes you beyond your limits.',
   },
   {
@@ -58,7 +58,7 @@ const WINNERS: Winner[] = [
     time: '52:10',
     city: 'Jamshedpur',
     rank: 1,
-    image: 'https://images.pexels.com/photos/4473618/pexels-photo-4473618.jpeg?auto=compress&cs=tinysrgb&h=400&w=400',
+    image: '',
     quote: "Age is just a number. At 65, winning proved it's never too late to start running.",
   },
   {
@@ -69,7 +69,7 @@ const WINNERS: Winner[] = [
     time: '25:33',
     city: 'Bokaro',
     rank: 1,
-    image: 'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&h=400&w=400',
+    image: '',
     quote: 'Dream Run is where I discovered my love for running. Now I compete every year.',
   },
   {
@@ -80,7 +80,7 @@ const WINNERS: Winner[] = [
     time: '47:22',
     city: 'Kolkata',
     rank: 1,
-    image: 'https://images.pexels.com/photos/3759657/pexels-photo-3759657.jpeg?auto=compress&cs=tinysrgb&h=400&w=400',
+    image: '',
     quote: 'Running virtually from Kolkata and still feeling the Active Forever community spirit was incredible.',
   },
 ];
@@ -149,11 +149,6 @@ export default function WinnersStory() {
     <div className="min-h-screen bg-ink-50">
       {/* Hero */}
       <div className="relative h-[50vh] min-h-[380px] overflow-hidden bg-ink-950">
-        <img
-          src="https://images.pexels.com/photos/2834917/pexels-photo-2834917.jpeg?auto=compress&cs=tinysrgb&h=800&w=1400"
-          alt="Winners crossing finish line"
-          className="h-full w-full object-cover opacity-30"
-        />
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-ink-950/40 via-transparent to-ink-950/80" />
         <div className="absolute inset-0 flex items-center justify-center">

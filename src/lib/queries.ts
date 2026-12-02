@@ -8,26 +8,27 @@ export function useEvents() {
 
   useEffect(() => {
     (async () => {
-      const { data: eventsData } = await api
-        .from('events')
-        .select('*')
-        .order('date', { ascending: true });
+      const [{ data: eventsData }, { data: catsData }] = await Promise.all([
+        api.from('events').select('*').order('date', { ascending: true }),
+        api.from('event_categories').select('*').order('sort_order', { ascending: true }),
+      ]);
 
       if (!eventsData) {
         setLoading(false);
         return;
       }
 
-      const eventsWithCats = await Promise.all(
-        eventsData.map(async (e: any) => {
-          const { data: cats } = await api
-            .from('event_categories')
-            .select('*')
-            .eq('event_id', e.id)
-            .order('sort_order', { ascending: true });
-          return { ...e, categories: cats || [] } as EventObj;
-        })
-      );
+      const catsByEvent = new Map<string, any[]>();
+      for (const cat of catsData || []) {
+        const list = catsByEvent.get(cat.event_id) || [];
+        list.push(cat);
+        catsByEvent.set(cat.event_id, list);
+      }
+
+      const eventsWithCats = (eventsData as any[]).map((e) => ({
+        ...e,
+        categories: catsByEvent.get(e.id) || [],
+      })) as EventObj[];
 
       setEvents(eventsWithCats);
       setLoading(false);
@@ -140,26 +141,27 @@ export function useGalleryAlbums() {
 
   useEffect(() => {
     (async () => {
-      const { data: albumsData } = await api
-        .from('gallery_albums')
-        .select('*')
-        .order('sort_order', { ascending: true });
+      const [{ data: albumsData }, { data: mediaData }] = await Promise.all([
+        api.from('gallery_albums').select('*').order('sort_order', { ascending: true }),
+        api.from('gallery_media').select('*').order('sort_order', { ascending: true }),
+      ]);
 
       if (!albumsData) {
         setLoading(false);
         return;
       }
 
-      const albumsWithMedia = await Promise.all(
-        albumsData.map(async (a: any) => {
-          const { data: media } = await api
-            .from('gallery_media')
-            .select('*')
-            .eq('album_id', a.id)
-            .order('sort_order', { ascending: true });
-          return { ...a, media: media || [] };
-        })
-      );
+      const mediaByAlbum = new Map<string, GalleryMedia[]>();
+      for (const item of (mediaData as GalleryMedia[]) || []) {
+        const list = mediaByAlbum.get(item.album_id) || [];
+        list.push(item);
+        mediaByAlbum.set(item.album_id, list);
+      }
+
+      const albumsWithMedia = (albumsData as GalleryAlbum[]).map((a) => ({
+        ...a,
+        media: mediaByAlbum.get(a.id) || [],
+      }));
 
       setAlbums(albumsWithMedia);
       setLoading(false);

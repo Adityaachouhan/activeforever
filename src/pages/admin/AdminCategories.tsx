@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Plus, Trash2, Edit3, X, Save, Tag, ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
+import { readImageFile } from '@/lib/image-upload';
 import { CATEGORY_SUBPAGES, CATEGORY_SUBPAGE_LABELS } from '@/types';
 import type { RaceCategoryMicrosite } from '@/types';
 
@@ -20,19 +21,41 @@ export default function AdminCategories() {
 
   const handleSave = async (cat: any) => {
     if (editing) {
-      await api.from('race_categories').update(cat).eq('id', editing.id);
+      const payload = { ...cat };
+      if (payload.banner_image === editing.banner_image) {
+        delete payload.banner_image;
+      }
+      const { data, error } = await api.from('race_categories').update(payload).eq('id', editing.id);
+      if (error) {
+        throw new Error(error.message || 'Could not update category.');
+      }
+      const updated = Array.isArray(data) ? data[0] : data;
+      if (updated) {
+        setCategories((prev) =>
+          prev
+            .map((c) => (c.id === editing.id ? (updated as RaceCategoryMicrosite) : c))
+            .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        );
+      }
     } else {
-      await api.from('race_categories').insert(cat);
+      const { data, error } = await api.from('race_categories').insert(cat);
+      if (error) {
+        throw new Error(error.message || 'Could not create category.');
+      }
+      if (data) {
+        setCategories((prev) =>
+          [...prev, data as RaceCategoryMicrosite].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        );
+      }
     }
     setShowForm(false);
     setEditing(null);
-    load();
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this race category and all its content?')) return;
     await api.from('race_categories').delete().eq('id', id);
-    load();
+    setCategories((prev) => prev.filter((c) => c.id !== id));
   };
 
   return (
@@ -53,8 +76,10 @@ export default function AdminCategories() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.map((cat) => (
             <div key={cat.id} className="card overflow-hidden">
-              <div className="relative h-32">
-                <img src={cat.banner_image} alt={cat.name} className="h-full w-full object-cover" />
+              <div className="relative h-32 bg-ink-900">
+                {cat.banner_image && (
+                  <img src={cat.banner_image} alt={cat.name} className="h-full w-full object-cover" />
+                )}
                 <div className="absolute inset-0 bg-ink-950/40" />
                 <div className="absolute bottom-3 left-4">
                   <h3 className="font-display font-bold text-white">{cat.name}</h3>
@@ -81,7 +106,7 @@ export default function AdminCategories() {
   );
 }
 
-function CategoryForm({ category, onSave, onClose }: { category: RaceCategoryMicrosite | null; onSave: (c: any) => void; onClose: () => void }) {
+function CategoryForm({ category, onSave, onClose }: { category: RaceCategoryMicrosite | null; onSave: (c: any) => Promise<void>; onClose: () => void }) {
   const [form, setForm] = useState({
     slug: category?.slug || '',
     name: category?.name || '',
@@ -96,32 +121,41 @@ function CategoryForm({ category, onSave, onClose }: { category: RaceCategoryMic
     (category?.fees_table as { applicant_type: string; fee_inr: number }[]) || [{ applicant_type: '', fee_inr: 0 }]
   );
   const [activeSubpage, setActiveSubpage] = useState('registration-dates');
+  const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file.');
-      return;
+    setError('');
+    setProcessingImage(true);
+    try {
+      const compressed = await readImageFile(file, { maxWidth: 1600, maxHeight: 1200 });
+      setForm((prev) => ({ ...prev, banner_image: compressed }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
+      event.target.value = '';
+    } finally {
+      setProcessingImage(false);
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be 5MB or smaller.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => setForm((prev) => ({ ...prev, banner_image: reader.result as string }));
-    reader.readAsDataURL(file);
   };
 
-  const handleSave = () => {
-    onSave({
-      ...form,
-      subpages,
-      fees_table: feesTable,
-    });
+  const handleSave = async () => {
+    setError('');
+    setSaving(true);
+    try {
+      await onSave({
+        ...form,
+        subpages,
+        fees_table: feesTable,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save category.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -141,6 +175,9 @@ function CategoryForm({ category, onSave, onClose }: { category: RaceCategoryMic
           <div>
             <label className="label-field">Upload Banner Image</label>
             <input type="file" accept="image/*" onChange={handleImageUpload} className="file-input" />
+            <p className="text-xs text-ink-400 mt-1">
+              {processingImage ? 'Optimizing image…' : 'Images only, up to 10MB (auto-optimized).'}
+            </p>
           </div>
           {form.banner_image && <img src={form.banner_image} alt="Preview" className="h-24 w-full rounded-xl object-cover" />}
           <div className="grid grid-cols-2 gap-4">
@@ -215,9 +252,12 @@ function CategoryForm({ category, onSave, onClose }: { category: RaceCategoryMic
           </div>
         </div>
 
+        {error && <p role="alert" className="text-sm text-red-600 mt-3">{error}</p>}
         <div className="flex gap-3 mt-6 pt-4 border-t border-ink-100">
-          <button onClick={handleSave} className="btn-primary flex-1"><Save className="h-4 w-4" /> Save</button>
-          <button onClick={onClose} className="btn-outline">Cancel</button>
+          <button onClick={handleSave} disabled={saving || processingImage} className="btn-primary flex-1 disabled:opacity-60">
+            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button onClick={onClose} disabled={saving} className="btn-outline">Cancel</button>
         </div>
       </div>
     </div>

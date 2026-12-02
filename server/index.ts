@@ -3,9 +3,13 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
+import { gzip as gzipCallback } from 'node:zlib';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'url';
 import { pool, initDatabase } from './db.js';
 import { verifyFirebaseIdToken } from './firebase-admin.js';
+
+const gzip = promisify(gzipCallback);
 
 dotenv.config();
 
@@ -86,6 +90,20 @@ function sanitizeValue(col: string, val: any): any {
   }
 
   return val;
+}
+
+async function sendJson(req: Request, res: Response, payload: unknown, status = 200) {
+  const json = JSON.stringify(payload);
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (json.length > 2048 && acceptEncoding.includes('gzip')) {
+    const compressed = await gzip(json);
+    res.status(status);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    return res.send(compressed);
+  }
+  return res.status(status).type('application/json').send(json);
 }
 
 // Admin Credentials (hardcoded — change here to update)
@@ -357,10 +375,10 @@ app.get('/api/db/:table', async (req: Request, res: Response) => {
 
     if (isSingle) {
       const singleData = result.rows.length > 0 ? result.rows[0] : null;
-      return res.json({ data: singleData, count, error: null });
+      return sendJson(req, res, { data: singleData, count, error: null });
     }
 
-    return res.json({ data: result.rows, count, error: null });
+    return sendJson(req, res, { data: result.rows, count, error: null });
   } catch (err: any) {
     console.error(`Error querying table ${table}:`, err);
     return res.status(500).json({ data: null, error: { message: err.message } });
@@ -385,9 +403,7 @@ app.post('/api/db/:table', async (req: Request, res: Response) => {
       return res.json({ data: [], error: null });
     }
 
-    const insertedRows: any[] = [];
-
-    for (const row of rowsToInsert) {
+    const insertSingleRow = async (queryFn: typeof pool.query, row: any) => {
       // Exclude empty/null id so PostgreSQL auto-generates with DEFAULT gen_random_uuid()
       const keys = Object.keys(row).filter(k => {
         if (!/^[a-zA-Z0-9_]+$/.test(k)) return false;
@@ -395,7 +411,7 @@ app.post('/api/db/:table', async (req: Request, res: Response) => {
         if (k === 'id' && (row[k] === '' || row[k] === null)) return false;
         return true;
       });
-      if (keys.length === 0) continue;
+      if (keys.length === 0) return null;
 
       const cols = keys.map(k => `"${k}"`).join(', ');
       const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
@@ -414,16 +430,38 @@ app.post('/api/db/:table', async (req: Request, res: Response) => {
         sql = `INSERT INTO "${targetTable}" (${cols}) VALUES (${placeholders}) RETURNING *`;
       }
 
-      const result = await pool.query(sql, vals);
+      const result = await queryFn(sql, vals);
       if (result.rows.length > 0) {
-        insertedRows.push(result.rows[0]);
-      } else {
-        const existing = await pool.query(`SELECT * FROM "${targetTable}" WHERE "id" = $1`, [row.id]);
-        if (existing.rows.length > 0) insertedRows.push(existing.rows[0]);
+        return result.rows[0];
+      }
+      const existing = await queryFn(`SELECT * FROM "${targetTable}" WHERE "id" = $1`, [row.id]);
+      return existing.rows[0] ?? null;
+    };
+
+    const insertedRows: any[] = [];
+    if (rowsToInsert.length === 1) {
+      const inserted = await insertSingleRow(pool.query.bind(pool), rowsToInsert[0]);
+      if (inserted) insertedRows.push(inserted);
+    } else {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const results = await Promise.all(
+          rowsToInsert.map((row) => insertSingleRow(client.query.bind(client), row))
+        );
+        await client.query('COMMIT');
+        for (const inserted of results) {
+          if (inserted) insertedRows.push(inserted);
+        }
+      } catch (txErr) {
+        await client.query('ROLLBACK');
+        throw txErr;
+      } finally {
+        client.release();
       }
     }
 
-    return res.json({ data: isArray ? insertedRows : insertedRows[0] || null, error: null });
+    return sendJson(req, res, { data: isArray ? insertedRows : insertedRows[0] || null, error: null });
   } catch (err: any) {
     console.error(`Error inserting into ${table}:`, err);
     return res.status(500).json({ data: null, error: { message: err.message } });
@@ -469,7 +507,7 @@ app.patch('/api/db/:table', async (req: Request, res: Response) => {
     const sql = `UPDATE "${targetTable}" SET ${setClauses} WHERE "${col}" = $${values.length} RETURNING *`;
     const result = await pool.query(sql, values);
 
-    return res.json({ data: result.rows, error: null });
+    return sendJson(req, res, { data: result.rows, error: null });
   } catch (err: any) {
     console.error(`Error updating table ${table}:`, err);
     return res.status(500).json({ data: null, error: { message: err.message } });

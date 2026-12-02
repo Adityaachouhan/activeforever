@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Plus, Trash2, X, Save, Images, FolderPlus, Edit3 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { readImageFile } from '@/lib/image-upload';
 
 export default function AdminGallery() {
   const [albums, setAlbums] = useState<any[]>([]);
@@ -10,14 +11,23 @@ export default function AdminGallery() {
   const [showMediaForm, setShowMediaForm] = useState<string | null>(null);
 
   const load = async () => {
-    const { data: albumsData } = await api.from('gallery_albums').select('*').order('sort_order', { ascending: true });
+    const [{ data: albumsData }, { data: mediaData }] = await Promise.all([
+      api.from('gallery_albums').select('*').order('sort_order', { ascending: true }),
+      api.from('gallery_media').select('*').order('sort_order', { ascending: true }),
+    ]);
     if (!albumsData) { setLoading(false); return; }
-    const withMedia = await Promise.all(
-      albumsData.map(async (a: any) => {
-        const { data: media } = await api.from('gallery_media').select('*').eq('album_id', a.id).order('sort_order', { ascending: true });
-        return { ...a, media: media || [] };
-      })
-    );
+
+    const mediaByAlbum = new Map<string, any[]>();
+    for (const item of mediaData || []) {
+      const list = mediaByAlbum.get(item.album_id) || [];
+      list.push(item);
+      mediaByAlbum.set(item.album_id, list);
+    }
+
+    const withMedia = albumsData.map((a: any) => ({
+      ...a,
+      media: mediaByAlbum.get(a.id) || [],
+    }));
     setAlbums(withMedia);
     setLoading(false);
   };
@@ -26,30 +36,60 @@ export default function AdminGallery() {
 
   const saveAlbum = async (album: any) => {
     if (editingAlbum) {
-      await api.from('gallery_albums').update(album).eq('id', editingAlbum.id);
+      const payload = { ...album };
+      if (payload.cover_image === editingAlbum.cover_image) {
+        delete payload.cover_image;
+      }
+      const { data, error } = await api.from('gallery_albums').update(payload).eq('id', editingAlbum.id);
+      if (error) {
+        throw new Error(error.message || 'Could not update album.');
+      }
+      const updated = Array.isArray(data) ? data[0] : data;
+      if (updated) {
+        setAlbums((prev) =>
+          prev.map((a) => (a.id === editingAlbum.id ? { ...updated, media: a.media || [] } : a))
+        );
+      }
     } else {
-      await api.from('gallery_albums').insert(album);
+      const { data, error } = await api.from('gallery_albums').insert(album);
+      if (error) {
+        throw new Error(error.message || 'Could not create album.');
+      }
+      if (data) {
+        setAlbums((prev) => [...prev, { ...data, media: [] }]);
+      }
     }
     setShowAlbumForm(false);
     setEditingAlbum(null);
-    load();
   };
 
   const deleteAlbum = async (id: string) => {
     if (!confirm('Delete this album and all its media?')) return;
     await api.from('gallery_albums').delete().eq('id', id);
-    load();
+    setAlbums((prev) => prev.filter((a) => a.id !== id));
   };
 
   const addMedia = async (albumId: string, media: { url: string; caption: string; type: string }) => {
-    await api.from('gallery_media').insert({ album_id: albumId, ...media, sort_order: 0 });
+    const { data, error } = await api.from('gallery_media').insert({ album_id: albumId, ...media, sort_order: 0 });
+    if (error) {
+      throw new Error(error.message || 'Could not save media.');
+    }
+    if (data) {
+      setAlbums((prev) =>
+        prev.map((a) => (a.id === albumId ? { ...a, media: [...(a.media || []), data] } : a))
+      );
+    }
     setShowMediaForm(null);
-    load();
   };
 
   const deleteMedia = async (id: string) => {
     await api.from('gallery_media').delete().eq('id', id);
-    load();
+    setAlbums((prev) =>
+      prev.map((a) => ({
+        ...a,
+        media: (a.media || []).filter((m: any) => m.id !== id),
+      }))
+    );
   };
 
   return (
@@ -117,7 +157,7 @@ export default function AdminGallery() {
   );
 }
 
-function AlbumForm({ album, onSave, onClose }: { album: any | null; onSave: (a: any) => void; onClose: () => void }) {
+function AlbumForm({ album, onSave, onClose }: { album: any | null; onSave: (a: any) => Promise<void>; onClose: () => void }) {
   const [form, setForm] = useState({
     name: album?.name || '',
     event_name: album?.event_name || '',
@@ -125,24 +165,37 @@ function AlbumForm({ album, onSave, onClose }: { album: any | null; onSave: (a: 
     cover_image: album?.cover_image || '',
     sort_order: album?.sort_order || 0,
   });
+  const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file.');
-      return;
+    setError('');
+    setProcessingImage(true);
+    try {
+      const compressed = await readImageFile(file, { maxWidth: 1400, maxHeight: 1400 });
+      setForm((prev) => ({ ...prev, cover_image: compressed }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
+      event.target.value = '';
+    } finally {
+      setProcessingImage(false);
     }
+  };
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be 5MB or smaller.');
-      return;
+  const handleSubmit = async () => {
+    setError('');
+    setSaving(true);
+    try {
+      await onSave(form);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save album.');
+    } finally {
+      setSaving(false);
     }
-
-    const reader = new FileReader();
-    reader.onload = () => setForm((prev) => ({ ...prev, cover_image: reader.result as string }));
-    reader.readAsDataURL(file);
   };
 
   return (
@@ -155,42 +208,92 @@ function AlbumForm({ album, onSave, onClose }: { album: any | null; onSave: (a: 
         <div className="space-y-4">
           <div><label className="label-field">Album Name *</label><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="input-field" /></div>
           <div><label className="label-field">Event Name</label><input value={form.event_name} onChange={e => setForm({ ...form, event_name: e.target.value })} className="input-field" /></div>
-          <div><label className="label-field">Year</label><input type="number" value={form.year} onChange={e => setForm({ ...form, year: parseInt(e.target.value) })} className="input-field" /></div>
+          <div><label className="label-field">Year</label><input type="number" value={form.year} onChange={e => setForm({ ...form, year: parseInt(e.target.value) || new Date().getFullYear() })} className="input-field" /></div>
           <div>
             <label className="label-field">Upload Cover Image</label>
             <input type="file" accept="image/*" onChange={handleImageUpload} className="file-input" />
+            <p className="text-xs text-ink-400 mt-1">
+              {processingImage ? 'Optimizing image…' : 'Images only, up to 10MB (auto-optimized).'}
+            </p>
           </div>
           {form.cover_image && <img src={form.cover_image} alt="Preview" className="h-24 w-full rounded-xl object-cover" />}
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </div>
         <div className="flex gap-3 mt-6">
-          <button onClick={() => onSave(form)} className="btn-primary flex-1"><Save className="h-4 w-4" /> Save</button>
-          <button onClick={onClose} className="btn-outline">Cancel</button>
+          <button onClick={handleSubmit} disabled={saving || processingImage} className="btn-primary flex-1 disabled:opacity-60">
+            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button onClick={onClose} disabled={saving} className="btn-outline">Cancel</button>
         </div>
       </div>
     </div>
   );
 }
 
-function MediaForm({ onSave, onClose }: { onSave: (m: { url: string; caption: string; type: string }) => void; onClose: () => void }) {
+function MediaForm({ onSave, onClose }: { onSave: (m: { url: string; caption: string; type: string }) => Promise<void>; onClose: () => void }) {
   const [form, setForm] = useState({ url: '', caption: '', type: 'photo' });
+  const [saving, setSaving] = useState(false);
+  const [processingMedia, setProcessingMedia] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      alert('Please upload an image or video file.');
+    setError('');
+    if (file.type.startsWith('image/')) {
+      setProcessingMedia(true);
+      try {
+        const compressed = await readImageFile(file, { maxWidth: 1600, maxHeight: 1600 });
+        setForm((prev) => ({ ...prev, type: 'photo', url: compressed }));
+      } catch (uploadError) {
+        setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
+        event.target.value = '';
+      } finally {
+        setProcessingMedia(false);
+      }
+      return;
+    }
+
+    if (!file.type.startsWith('video/')) {
+      setError('Please upload an image or video file.');
+      event.target.value = '';
       return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-      alert('File must be 20MB or smaller.');
+      setError('Video must be 20MB or smaller.');
+      event.target.value = '';
       return;
     }
 
+    setProcessingMedia(true);
     const reader = new FileReader();
-    reader.onload = () => setForm((prev) => ({ ...prev, url: reader.result as string }));
+    reader.onload = () => {
+      setForm((prev) => ({ ...prev, type: 'video', url: reader.result as string }));
+      setProcessingMedia(false);
+    };
+    reader.onerror = () => {
+      setError('The video could not be read.');
+      setProcessingMedia(false);
+    };
     reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async () => {
+    if (!form.url) {
+      setError('Choose an image or video to upload.');
+      return;
+    }
+    setError('');
+    setSaving(true);
+    try {
+      await onSave(form);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save media.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -209,16 +312,22 @@ function MediaForm({ onSave, onClose }: { onSave: (m: { url: string; caption: st
           <div>
             <label className="label-field">Upload Image/Video *</label>
             <input type="file" accept="image/*,video/*" onChange={handleFileUpload} className="file-input" />
+            <p className="text-xs text-ink-400 mt-1">
+              {processingMedia ? 'Processing file…' : 'Images up to 10MB are auto-optimized; videos up to 20MB.'}
+            </p>
           </div>
           {form.url && form.type === 'photo' && <img src={form.url} alt="Preview" className="h-32 w-full rounded-xl object-cover" />}
           {form.url && form.type === 'video' && (
             <video src={form.url} className="h-32 w-full rounded-xl object-cover" controls />
           )}
           <div><label className="label-field">Caption</label><input value={form.caption} onChange={e => setForm({ ...form, caption: e.target.value })} className="input-field" /></div>
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </div>
         <div className="flex gap-3 mt-6">
-          <button onClick={() => onSave(form)} className="btn-primary flex-1"><Save className="h-4 w-4" /> Save</button>
-          <button onClick={onClose} className="btn-outline">Cancel</button>
+          <button onClick={handleSubmit} disabled={saving || processingMedia} className="btn-primary flex-1 disabled:opacity-60">
+            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button onClick={onClose} disabled={saving} className="btn-outline">Cancel</button>
         </div>
       </div>
     </div>

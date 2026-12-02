@@ -27,12 +27,18 @@ export function EventCard({ event }: { event: EventObj }) {
     >
       {/* 1. Event Image: Fixed aspect ratio, object-fit cover, aligned with top corners */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-100/70">
-        <img
-          src={event.banner_image}
-          alt={event.name}
-          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-          loading="lazy"
-        />
+        {event.banner_image ? (
+          <img
+            src={event.banner_image}
+            alt={event.name}
+            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            loading="lazy"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-ink-900 via-ink-800 to-ink-900 flex items-center justify-center">
+            <Calendar className="h-8 w-8 text-amber-400/60" />
+          </div>
+        )}
       </div>
 
       {/* 2. Event Information: Consistent padding and aligned slots */}

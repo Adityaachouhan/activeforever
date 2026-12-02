@@ -9,11 +9,6 @@ export default function About() {
     <div className="min-h-screen bg-ink-50">
       {/* Hero */}
       <div className="relative h-[40vh] min-h-[320px] overflow-hidden bg-ink-950">
-        <img
-          src="https://images.pexels.com/photos/29840338/pexels-photo-29840338.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-          alt="Marathon"
-          className="h-full w-full object-cover opacity-40"
-        />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center px-4">
             <span className="eyebrow justify-center text-amber-400 mb-3"><Activity className="h-4 w-4" /> About Us</span>
@@ -26,32 +21,26 @@ export default function About() {
       {/* Story */}
       <section ref={ref} className={`py-20 bg-white reveal ${visible ? 'is-visible' : ''}`}>
         <div className="container-max">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <span className="eyebrow mb-3"><Award className="h-4 w-4" /> Our Story</span>
-              <h2 className="section-title mb-6">From Jamshedpur to All of India</h2>
-              <div className="space-y-4 text-ink-600 leading-relaxed">
-                <p>
-                  Active Forever was founded in Jamshedpur with a simple vision: to create world-class
-                  sporting events that inspire people to lead active, healthy lives. What started as a
-                  small local running club has grown into one of Eastern India's most trusted sports
-                  event organizers.
-                </p>
-                <p>
-                  Over the past 15+ years, we have organized 260+ events including the iconic Jamshedpur
-                  Night Run, full and half marathons, cyclothons, yoga day celebrations, and virtual
-                  races that connect runners across 25+ cities in India.
-                </p>
-                <p>
-                  Our commitment to professional organization, safety, and participant experience has
-                  earned us the trust of over 50,000 participants. We believe that everyone — regardless
-                  of age, ability, or location — deserves the thrill of crossing a finish line.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <img src="https://images.pexels.com/photos/38674717/pexels-photo-38674717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="Night Run" className="rounded-3xl object-cover h-72 w-full shadow-card" loading="lazy" />
-              <img src="https://images.pexels.com/photos/36715610/pexels-photo-36715610.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="Yoga" className="rounded-3xl object-cover h-72 w-full shadow-card mt-8" loading="lazy" />
+          <div className="max-w-3xl">
+            <span className="eyebrow mb-3"><Award className="h-4 w-4" /> Our Story</span>
+            <h2 className="section-title mb-6">From Jamshedpur to All of India</h2>
+            <div className="space-y-4 text-ink-600 leading-relaxed">
+              <p>
+                Active Forever was founded in Jamshedpur with a simple vision: to create world-class
+                sporting events that inspire people to lead active, healthy lives. What started as a
+                small local running club has grown into one of Eastern India's most trusted sports
+                event organizers.
+              </p>
+              <p>
+                Over the past 15+ years, we have organized 260+ events including the iconic Jamshedpur
+                Night Run, full and half marathons, cyclothons, yoga day celebrations, and virtual
+                races that connect runners across 25+ cities in India.
+              </p>
+              <p>
+                Our commitment to professional organization, safety, and participant experience has
+                earned us the trust of over 50,000 participants. We believe that everyone — regardless
+                of age, ability, or location — deserves the thrill of crossing a finish line.
+              </p>
             </div>
           </div>
         </div>

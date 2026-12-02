@@ -19,19 +19,31 @@ export default function AdminTestimonials() {
 
   const handleSave = async (t: any) => {
     if (editing) {
-      await api.from('testimonials').update(t).eq('id', editing.id);
+      const { data, error } = await api.from('testimonials').update(t).eq('id', editing.id);
+      if (error) {
+        throw new Error(error.message || 'Could not update testimonial.');
+      }
+      const updated = Array.isArray(data) ? data[0] : data;
+      if (updated) {
+        setTestimonials((prev) => prev.map((item) => (item.id === editing.id ? (updated as Testimonial) : item)));
+      }
     } else {
-      await api.from('testimonials').insert(t);
+      const { data, error } = await api.from('testimonials').insert(t);
+      if (error) {
+        throw new Error(error.message || 'Could not save testimonial.');
+      }
+      if (data) {
+        setTestimonials((prev) => [...prev, data as Testimonial]);
+      }
     }
     setShowForm(false);
     setEditing(null);
-    load();
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this testimonial?')) return;
     await api.from('testimonials').delete().eq('id', id);
-    load();
+    setTestimonials((prev) => prev.filter((item) => item.id !== id));
   };
 
   if (loading) {
@@ -87,7 +99,7 @@ export default function AdminTestimonials() {
   );
 }
 
-function TestimonialForm({ testimonial, onSave, onClose }: { testimonial: Testimonial | null; onSave: (t: any) => void; onClose: () => void }) {
+function TestimonialForm({ testimonial, onSave, onClose }: { testimonial: Testimonial | null; onSave: (t: any) => Promise<void>; onClose: () => void }) {
   const [form, setForm] = useState({
     name: testimonial?.name || '',
     role: testimonial?.role || '',
@@ -95,6 +107,21 @@ function TestimonialForm({ testimonial, onSave, onClose }: { testimonial: Testim
     quote: testimonial?.quote || '',
     rating: testimonial?.rating || 5,
   });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async () => {
+    setError('');
+    setSaving(true);
+    try {
+      await onSave(form);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save testimonial.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[100] bg-ink-950/50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="card p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
@@ -114,10 +141,13 @@ function TestimonialForm({ testimonial, onSave, onClose }: { testimonial: Testim
               {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} stars</option>)}
             </select>
           </div>
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </div>
         <div className="flex gap-3 mt-6">
-          <button onClick={() => onSave(form)} className="btn-primary flex-1"><Save className="h-4 w-4" /> Save</button>
-          <button onClick={onClose} className="btn-outline">Cancel</button>
+          <button onClick={handleSubmit} disabled={saving} className="btn-primary flex-1 disabled:opacity-60">
+            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button onClick={onClose} disabled={saving} className="btn-outline">Cancel</button>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BookOpen, ImagePlus, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { readImageFile } from '@/lib/image-upload';
@@ -32,7 +32,9 @@ export default function AdminEventStories() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadStories = async () => {
     const { data, error: queryError } = await api
@@ -57,12 +59,15 @@ export default function AdminEventStories() {
     if (!file) return;
 
     setError('');
+    setProcessingImage(true);
     try {
       const imageUrl = await readImageFile(file);
       setForm((current) => ({ ...current, image_url: imageUrl }));
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
       event.target.value = '';
+    } finally {
+      setProcessingImage(false);
     }
   };
 
@@ -75,7 +80,7 @@ export default function AdminEventStories() {
 
     setSaving(true);
     setError('');
-    const { error: insertError } = await api.from('event_stories').insert({
+    const { data: inserted, error: insertError } = await api.from('event_stories').insert({
       ...form,
       title: form.title.trim(),
       excerpt: form.excerpt.trim(),
@@ -91,8 +96,13 @@ export default function AdminEventStories() {
       return;
     }
 
+    if (inserted) {
+      setStories((current) => [inserted as EventStoryRecord, ...current]);
+    }
     setForm(EMPTY_FORM);
-    await loadStories();
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const deleteStory = async (id: string) => {
@@ -147,12 +157,14 @@ export default function AdminEventStories() {
         </div>
         <div>
           <label className="label-field" htmlFor="story-image">Story image *</label>
-          <input id="story-image" type="file" accept="image/*" onChange={handleImageChange} className="file-input" />
-          <p className="text-xs text-ink-400 mt-1">Images only, up to 5MB.</p>
+          <input ref={fileInputRef} id="story-image" type="file" accept="image/*" onChange={handleImageChange} className="file-input" />
+          <p className="text-xs text-ink-400 mt-1">
+            {processingImage ? 'Optimizing image…' : 'Images only, up to 10MB (auto-optimized).'}
+          </p>
         </div>
         {form.image_url && <img src={form.image_url} alt="Story preview" className="h-48 w-full rounded-xl object-cover" />}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
+        <button type="submit" disabled={saving || processingImage} className="btn-primary disabled:opacity-60">
           <ImagePlus className="h-4 w-4" /> {saving ? 'Publishing…' : 'Publish Story'}
         </button>
       </form>

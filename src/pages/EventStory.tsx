@@ -25,7 +25,7 @@ const STORIES: Story[] = [
     author: 'Active Forever Team',
     date: 'Dec 15, 2024',
     readTime: '5 min read',
-    image: 'https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&h=500&w=800',
+    image: '',
     featured: true,
   },
   {
@@ -49,7 +49,7 @@ const STORIES: Story[] = [
     author: 'Active Forever Team',
     date: 'Oct 12, 2024',
     readTime: '4 min read',
-    image: 'https://images.pexels.com/photos/239379/pexels-photo-239379.jpeg?auto=compress&cs=tinysrgb&h=500&w=800',
+    image: '',
     featured: false,
   },
   {
@@ -61,7 +61,7 @@ const STORIES: Story[] = [
     author: 'Editorial',
     date: 'Sep 5, 2024',
     readTime: '6 min read',
-    image: 'https://images.pexels.com/photos/4473618/pexels-photo-4473618.jpeg?auto=compress&cs=tinysrgb&h=500&w=800',
+    image: '',
     featured: false,
   },
   {
@@ -73,7 +73,7 @@ const STORIES: Story[] = [
     author: 'Active Forever Team',
     date: 'Aug 20, 2024',
     readTime: '5 min read',
-    image: 'https://images.pexels.com/photos/3764011/pexels-photo-3764011.jpeg?auto=compress&cs=tinysrgb&h=500&w=800',
+    image: '',
     featured: false,
   },
   {
@@ -85,7 +85,7 @@ const STORIES: Story[] = [
     author: 'Active Forever Team',
     date: 'Jul 4, 2024',
     readTime: '3 min read',
-    image: 'https://images.pexels.com/photos/3759657/pexels-photo-3759657.jpeg?auto=compress&cs=tinysrgb&h=500&w=800',
+    image: '',
     featured: false,
   },
 ];
@@ -150,11 +150,6 @@ export default function EventStory() {
     <div className="min-h-screen bg-ink-50">
       {/* Hero */}
       <div className="relative h-[42vh] min-h-[340px] overflow-hidden bg-ink-950">
-        <img
-          src="https://images.pexels.com/photos/2834917/pexels-photo-2834917.jpeg?auto=compress&cs=tinysrgb&h=800&w=1400"
-          alt="Event Stories"
-          className="h-full w-full object-cover opacity-25"
-        />
         <div className="absolute inset-0 bg-gradient-to-b from-ink-950/50 via-transparent to-ink-950/70" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center px-4">
@@ -175,14 +170,16 @@ export default function EventStory() {
           <div className="mb-16">
             <span className="eyebrow mb-6"><Tag className="h-4 w-4" /> Featured Story</span>
             <div className="card overflow-hidden lg:flex group cursor-pointer hover:shadow-card-hover transition-all duration-300">
-              <div className="lg:w-1/2 h-64 lg:h-auto overflow-hidden">
-                <img
-                  src={featured.image}
-                  alt={featured.title}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="lg:w-1/2 p-8 lg:p-12 flex flex-col justify-center">
+              {featured.image && (
+                <div className="lg:w-1/2 h-64 lg:h-auto overflow-hidden">
+                  <img
+                    src={featured.image}
+                    alt={featured.title}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+              )}
+              <div className={`${featured.image ? 'lg:w-1/2' : 'w-full'} p-8 lg:p-12 flex flex-col justify-center`}>
                 <div className="flex items-center gap-3 mb-4">
                   <span className={`text-xs font-bold px-3 py-1 rounded-full ${categoryColors[featured.category] || 'bg-ink-100 text-ink-600'}`}>
                     {featured.category}

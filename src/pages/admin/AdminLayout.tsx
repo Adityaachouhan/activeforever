@@ -1,7 +1,8 @@
 import { Navigate, Outlet, Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Image, CalendarDays, Tags, Ticket, Images,
-  Users, MessageSquare, Activity, LogOut, Menu, X, Film, BookOpen, Trophy,
+  Users, MessageSquare, Activity, LogOut, Menu, X, Film, Trophy,
+  // BookOpen,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
@@ -14,7 +15,7 @@ const ADMIN_LINKS = [
   { to: '/admin/registrations', label: 'Registrations', icon: Ticket },
   { to: '/admin/gallery', label: 'Gallery', icon: Images },
   { to: '/admin/event-media', label: 'Event Media', icon: Film },
-  { to: '/admin/event-stories', label: 'Event Stories', icon: BookOpen },
+  // { to: '/admin/event-stories', label: 'Event Stories', icon: BookOpen },
   { to: '/admin/winners-stories', label: 'Winners Story', icon: Trophy },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/testimonials', label: 'Testimonials', icon: MessageSquare },

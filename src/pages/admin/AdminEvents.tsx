@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Plus, Trash2, Edit3, X, Save, CalendarDays, Tag, Plus as PlusIcon, Trash2 as TrashIcon } from 'lucide-react';
 import { api } from '@/lib/api';
+import { readImageFile } from '@/lib/image-upload';
 import type { EventObj, EventCategory } from '@/types';
 
 export default function AdminEvents() {
@@ -10,14 +11,25 @@ export default function AdminEvents() {
   const [showForm, setShowForm] = useState(false);
 
   const load = async () => {
-    const { data: eventsData } = await api.from('events').select('*').order('date', { ascending: true });
+    const [{ data: eventsData }, { data: catsData }] = await Promise.all([
+      api.from('events').select('*').order('date', { ascending: true }),
+      api.from('event_categories').select('*').order('sort_order', { ascending: true }),
+    ]);
     if (!eventsData) { setLoading(false); return; }
-    const eventsWithCats = await Promise.all(
-      eventsData.map(async (e: any) => {
-        const { data: cats } = await api.from('event_categories').select('*').eq('event_id', e.id).order('sort_order', { ascending: true });
-        return { ...e, categories: cats || [] };
-      })
-    );
+
+    const catsByEvent = new Map<string, EventCategory[]>();
+    for (const cat of (catsData as EventCategory[]) || []) {
+      if (!cat.event_id) continue;
+      const list = catsByEvent.get(cat.event_id) || [];
+      list.push(cat);
+      catsByEvent.set(cat.event_id, list);
+    }
+
+    const eventsWithCats = (eventsData as any[]).map((e) => ({
+      ...e,
+      categories: catsByEvent.get(e.id) || [],
+    })) as EventObj[];
+
     setEvents(eventsWithCats);
     setLoading(false);
   };
@@ -26,27 +38,73 @@ export default function AdminEvents() {
 
   const handleSave = async (event: any, categories: any[]) => {
     if (editing) {
-      await api.from('events').update(event).eq('id', editing.id);
-      // Update categories: delete old and insert new
-      await api.from('event_categories').delete().eq('event_id', editing.id);
-      if (categories.length > 0) {
-        await api.from('event_categories').insert(categories.map(c => ({ ...c, event_id: editing.id, id: undefined })));
+      const payload = { ...event };
+      if (payload.banner_image === editing.banner_image) {
+        delete payload.banner_image;
       }
+
+      const [updateRes, deleteCatsRes] = await Promise.all([
+        api.from('events').update(payload).eq('id', editing.id),
+        api.from('event_categories').delete().eq('event_id', editing.id),
+      ]);
+      if (updateRes.error) {
+        throw new Error(updateRes.error.message || 'Could not update event.');
+      }
+      if (deleteCatsRes.error) {
+        throw new Error(deleteCatsRes.error.message || 'Could not update event categories.');
+      }
+
+      let savedCategories: EventCategory[] = [];
+      if (categories.length > 0) {
+        const { data: insertedCats, error: catInsertError } = await api
+          .from('event_categories')
+          .insert(categories.map(c => ({ ...c, event_id: editing.id, id: undefined })));
+        if (catInsertError) {
+          throw new Error(catInsertError.message || 'Could not save event categories.');
+        }
+        savedCategories = (insertedCats as EventCategory[]) || [];
+      }
+
+      const updatedEvent = (Array.isArray(updateRes.data) ? updateRes.data[0] : updateRes.data) || {
+        ...editing,
+        ...event,
+      };
+      setEvents((prev) =>
+        prev
+          .map((ev) => (ev.id === editing.id ? { ...updatedEvent, categories: savedCategories } : ev))
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+      );
     } else {
-      const { data: newEvent } = await api.from('events').insert(event).select('*').maybeSingle();
-      if (newEvent && categories.length > 0) {
-        await api.from('event_categories').insert(categories.map(c => ({ ...c, event_id: newEvent.id })));
+      const { data: newEvent, error: insertError } = await api.from('events').insert(event);
+      if (insertError) {
+        throw new Error(insertError.message || 'Could not create event.');
+      }
+      if (newEvent) {
+        let savedCategories: EventCategory[] = [];
+        if (categories.length > 0) {
+          const { data: insertedCats, error: catInsertError } = await api
+            .from('event_categories')
+            .insert(categories.map(c => ({ ...c, event_id: newEvent.id })));
+          if (catInsertError) {
+            throw new Error(catInsertError.message || 'Could not save event categories.');
+          }
+          savedCategories = (insertedCats as EventCategory[]) || [];
+        }
+        setEvents((prev) =>
+          [...prev, { ...newEvent, categories: savedCategories }].sort((a, b) =>
+            String(a.date).localeCompare(String(b.date))
+          )
+        );
       }
     }
     setShowForm(false);
     setEditing(null);
-    load();
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this event and all its categories?')) return;
     await api.from('events').delete().eq('id', id);
-    load();
+    setEvents((prev) => prev.filter((e) => e.id !== id));
   };
 
   return (
@@ -67,7 +125,9 @@ export default function AdminEvents() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {events.map((event) => (
             <div key={event.id} className="card overflow-hidden">
-              <img src={event.banner_image} alt={event.name} className="h-40 w-full object-cover" />
+              {event.banner_image && (
+                <img src={event.banner_image} alt={event.name} className="h-40 w-full object-cover" />
+              )}
               <div className="p-5">
                 <div className="flex items-start justify-between mb-2">
                   <h3 className="font-display font-bold text-ink-900">{event.name}</h3>
@@ -95,7 +155,7 @@ export default function AdminEvents() {
   );
 }
 
-function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave: (e: any, cats: any[]) => void; onClose: () => void }) {
+function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave: (e: any, cats: any[]) => Promise<void>; onClose: () => void }) {
   const [form, setForm] = useState({
     slug: event?.slug || '',
     name: event?.name || '',
@@ -115,28 +175,29 @@ function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave:
   const [categories, setCategories] = useState<any[]>(
     event?.categories?.map(c => ({ ...c, distance_km: String(c.distance_km ?? 0) })) || [{ slug: '', name: '', description: '', distance_km: '0', price_inr: 0, virtual_price_inr: 0, max_participants: 0, sort_order: 0 }]
   );
+  const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
+  const [error, setError] = useState('');
 
   const updateCat = (i: number, field: string, value: any) => {
     setCategories(cats => cats.map((c, idx) => idx === i ? { ...c, [field]: value } : c));
   };
 
-  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const handleImageUpload = async (uploadEvent: ChangeEvent<HTMLInputElement>) => {
+    const file = uploadEvent.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file.');
-      return;
+    setError('');
+    setProcessingImage(true);
+    try {
+      const compressed = await readImageFile(file, { maxWidth: 1600, maxHeight: 1200 });
+      setForm((prev) => ({ ...prev, banner_image: compressed }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Could not read the image.');
+      uploadEvent.target.value = '';
+    } finally {
+      setProcessingImage(false);
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be 5MB or smaller.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => setForm((prev) => ({ ...prev, banner_image: reader.result as string }));
-    reader.readAsDataURL(file);
   };
 
   return (
@@ -150,16 +211,25 @@ function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave:
         <form
           id="event-form"
           className="space-y-4"
-          onSubmit={e => {
+          onSubmit={async e => {
             e.preventDefault();
             if (categories.length === 0) {
-              alert('Add at least one race category before saving this event.');
+              setError('Add at least one race category before saving this event.');
               return;
             }
-            onSave(form, categories.map(category => ({
-              ...category,
-              distance_km: Number.parseFloat(category.distance_km) || 0,
-            })));
+            setError('');
+            setSaving(true);
+            try {
+              await onSave(form, categories.map((category, idx) => ({
+                ...category,
+                sort_order: category.sort_order ?? idx,
+                distance_km: Number.parseFloat(category.distance_km) || 0,
+              })));
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Could not save event.');
+            } finally {
+              setSaving(false);
+            }
           }}
         >
           <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
@@ -184,7 +254,9 @@ function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave:
           <div>
             <label className="label-field">Upload Banner Image</label>
             <input type="file" accept="image/*" onChange={handleImageUpload} className="file-input" />
-            <p className="mt-1 text-xs text-ink-400">Optional. This image is shown on event cards and the event page.</p>
+            <p className="mt-1 text-xs text-ink-400">
+              {processingImage ? 'Optimizing image…' : 'Optional. Images up to 10MB are auto-optimized before saving.'}
+            </p>
           </div>
           {form.banner_image && <img src={form.banner_image} alt="Preview" className="h-24 w-full rounded-xl object-cover" />}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -248,9 +320,12 @@ function EventForm({ event, onSave, onClose }: { event: EventObj | null; onSave:
           </div>
         </form>
 
+        {error && <p role="alert" className="text-sm text-red-600 mt-4">{error}</p>}
         <div className="flex gap-3 mt-6">
-          <button type="submit" form="event-form" className="btn-primary flex-1"><Save className="h-4 w-4" /> Save</button>
-          <button onClick={onClose} className="btn-outline">Cancel</button>
+          <button type="submit" form="event-form" disabled={saving || processingImage} className="btn-primary flex-1 disabled:opacity-60">
+            <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button onClick={onClose} disabled={saving} className="btn-outline">Cancel</button>
         </div>
       </div>
     </div>
