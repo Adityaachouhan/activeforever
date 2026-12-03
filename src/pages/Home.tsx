@@ -81,7 +81,7 @@ function HeroBanner() {
             <img
               src={banner.image_url}
               alt={banner.title || 'Event Banner'}
-              className="w-full h-auto block"
+              className="w-full min-h-[210px] h-auto object-cover object-center sm:min-h-0 block"
             />
             {(banner.title || banner.subtitle) && (
               <div className="hidden sm:block">
@@ -159,26 +159,26 @@ function UpcomingEventsSection() {
   const upcoming = events.filter(e => e.status === 'open' || e.status === 'upcoming').slice(0, 4);
 
   return (
-    <section ref={ref} className={`py-16 sm:py-20 lg:py-24 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-24 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
         {/* Section Header: Refined typography, balanced hierarchy, and aligned action button */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-10 sm:mb-12 gap-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4 sm:gap-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 mb-2.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 mb-2">
               <Calendar className="h-3.5 w-3.5" />
               <span>What's Next</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-ink-950 tracking-tight leading-tight">
+            <h2 className="font-display text-2xl sm:text-4xl lg:text-[40px] font-extrabold text-ink-950 tracking-tight leading-tight">
               Upcoming Events
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-ink-500 max-w-xl font-normal leading-relaxed">
+            <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-ink-500 max-w-xl font-normal leading-relaxed">
               Find your next challenge and register today
             </p>
           </div>
 
           <Link
             to="/events"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-700 bg-white border border-ink-200/90 hover:border-amber-500 hover:text-amber-600 hover:shadow-xs transition-all duration-200 shrink-0"
+            className="group inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-700 bg-white border border-ink-200/90 hover:border-amber-500 hover:text-amber-600 hover:shadow-xs transition-all duration-200 shrink-0"
           >
             <span>View All Events</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -187,14 +187,14 @@ function UpcomingEventsSection() {
 
         {/* Event Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch">
             {[1, 2, 3, 4].map(i => (
               <div
                 key={i}
                 className="flex flex-col h-full bg-white rounded-2xl border border-ink-100/80 overflow-hidden shadow-xs animate-pulse"
               >
                 <div className="aspect-[16/10] w-full bg-ink-100" />
-                <div className="p-5 flex flex-col flex-1 justify-between">
+                <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
                   <div>
                     <div className="h-3 w-24 bg-ink-100 rounded mb-2.5" />
                     <div className="h-5 w-4/5 bg-ink-100 rounded mb-1.5" />
@@ -210,7 +210,7 @@ function UpcomingEventsSection() {
             ))}
           </div>
         ) : upcoming.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-ink-100/80 p-8 shadow-xs">
+          <div className="text-center py-12 sm:py-16 bg-white rounded-2xl border border-ink-100/80 p-6 sm:p-8 shadow-xs">
             <Calendar className="h-10 w-10 text-ink-300 mx-auto mb-3" />
             <h3 className="text-base font-semibold text-ink-800">No upcoming events currently scheduled</h3>
             <p className="text-sm text-ink-500 mt-1 max-w-sm mx-auto">
@@ -218,7 +218,7 @@ function UpcomingEventsSection() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch">
             {upcoming.map(event => (
               <EventCard key={event.id} event={event} />
             ))}
@@ -232,13 +232,13 @@ function UpcomingEventsSection() {
 function AboutSection() {
   const { ref, visible } = useReveal<HTMLDivElement>();
   return (
-    <section ref={ref} className={`py-20 bg-white reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-20 bg-white reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div>
-            <span className="eyebrow mb-3"><Award className="h-4 w-4" /> About Us</span>
-            <h2 className="section-title mb-6">Building a Healthier India, One Run at a Time</h2>
-            <div className="space-y-4 text-ink-600 leading-relaxed">
+            <span className="eyebrow mb-2.5 sm:mb-3"><Award className="h-4 w-4" /> About Us</span>
+            <h2 className="section-title mb-4 sm:mb-6">Building a Healthier India, One Run at a Time</h2>
+            <div className="space-y-3.5 sm:space-y-4 text-sm sm:text-base text-ink-600 leading-relaxed">
               <p>
                 Active Forever is a Jamshedpur-based sports event organizing company with over 15 years
                 of experience in bringing world-class running events to Eastern India. From the iconic
@@ -255,37 +255,37 @@ function AboutSection() {
                 Active Forever has become one of the most trusted names in the Indian running community.
               </p>
             </div>
-            <div className="mt-8 flex gap-4">
-              <Link to="/about" className="btn-secondary">
+            <div className="mt-6 sm:mt-8 flex">
+              <Link to="/about" className="btn-secondary w-full sm:w-auto">
                 Read Our Story <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
           <div className="relative">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <img
                 src="/about/about-1.jpg"
                 alt="Runners celebrating at the finish line"
-                className="rounded-3xl object-cover h-64 w-full shadow-card"
+                className="rounded-2xl sm:rounded-3xl object-cover h-44 sm:h-56 lg:h-64 w-full shadow-card"
                 loading="lazy"
               />
               <img
                 src="/about/about-2.jpg"
                 alt="Active Forever community run participants with medals"
-                className="rounded-3xl object-cover h-64 w-full shadow-card mt-8"
+                className="rounded-2xl sm:rounded-3xl object-cover h-44 sm:h-56 lg:h-64 w-full shadow-card mt-4 sm:mt-8"
                 loading="lazy"
               />
               <img
                 src="/about/about-3.jpg"
                 alt="Active Forever Night Run 5.0 start line"
-                className="rounded-3xl object-cover h-64 w-full shadow-card"
+                className="rounded-2xl sm:rounded-3xl object-cover h-44 sm:h-56 lg:h-64 w-full shadow-card"
                 loading="lazy"
               />
               <img
                 src="/about/about-4.jpg"
                 alt="Marathon participants holding finisher certificates"
-                className="rounded-3xl object-cover h-64 w-full shadow-card mt-8"
+                className="rounded-2xl sm:rounded-3xl object-cover h-44 sm:h-56 lg:h-64 w-full shadow-card mt-4 sm:mt-8"
                 loading="lazy"
               />
             </div>
@@ -299,26 +299,26 @@ function AboutSection() {
 function ServicesSection() {
   const { ref, visible } = useReveal<HTMLDivElement>();
   return (
-    <section ref={ref} className={`py-20 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-20 bg-ink-50 reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="text-center mb-12">
-          <span className="eyebrow justify-center mb-3"><Footprints className="h-4 w-4" /> What We Do</span>
+        <div className="text-center mb-8 sm:mb-12">
+          <span className="eyebrow justify-center mb-2.5 sm:mb-3"><Footprints className="h-4 w-4" /> What We Do</span>
           <h2 className="section-title">Our Services</h2>
           <p className="section-subtitle mx-auto">From marathons to virtual runs, we organize events for every kind of athlete</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {SERVICES.map((service, i) => {
             const Icon = ICON_MAP[service.icon];
             return (
               <div
                 key={i}
-                className="card p-8 group hover:-translate-y-1 hover:shadow-card-hover"
+                className="card p-6 sm:p-8 group hover:-translate-y-1 hover:shadow-card-hover"
               >
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 mb-5 group-hover:bg-amber-500 group-hover:text-white transition-all">
-                  <Icon className="h-6 w-6" />
+                <div className="inline-flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 mb-4 sm:mb-5 group-hover:bg-amber-500 group-hover:text-white transition-all">
+                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
-                <h3 className="text-xl font-display font-bold text-ink-900 mb-2">{service.title}</h3>
+                <h3 className="text-lg sm:text-xl font-display font-bold text-ink-900 mb-2">{service.title}</h3>
                 <p className="text-sm text-ink-600 leading-relaxed">{service.desc}</p>
               </div>
             );
@@ -336,43 +336,48 @@ function GalleryPreview() {
   const allImages = albums.flatMap(a => a.media || []).slice(0, 8);
 
   return (
-    <section ref={ref} className={`py-20 bg-white reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-20 bg-white reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-12 gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
           <div>
-            <span className="eyebrow mb-3"><Trophy className="h-4 w-4" /> Past Events</span>
+            <span className="eyebrow mb-2.5 sm:mb-3"><Trophy className="h-4 w-4" /> Past Events</span>
             <h2 className="section-title">Gallery</h2>
             <p className="section-subtitle">Moments from our events across the years</p>
           </div>
-          <Link to="/gallery" className="btn-outline shrink-0">
+          <Link to="/gallery" className="btn-outline w-full sm:w-auto shrink-0">
             View Full Gallery <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-              <div key={i} className="h-48 rounded-2xl bg-ink-100 animate-pulse" />
+              <div key={i} className="aspect-[4/3] lg:aspect-auto lg:h-48 rounded-2xl bg-ink-100 animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {allImages.map((img, i) => (
               <div
                 key={img.id}
-                className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 3 ? 'row-span-2 h-full min-h-[300px]' : 'h-48'
-                  }`}
+                className={`group relative overflow-hidden rounded-2xl ${
+                  i === 0 || i === 3
+                    ? 'aspect-[4/3] lg:aspect-auto lg:row-span-2 lg:h-full lg:min-h-[300px]'
+                    : 'aspect-[4/3] lg:aspect-auto lg:h-48'
+                }`}
               >
                 <img
                   src={img.url}
                   alt={img.caption}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="h-full w-full object-cover transition-transform duration-500 lg:group-hover:scale-110"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-ink-950/0 group-hover:bg-ink-950/40 transition-colors" />
-                <p className="absolute bottom-3 left-3 right-3 text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  {img.caption}
-                </p>
+                <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-ink-950/10 to-transparent lg:bg-none lg:bg-ink-950/0 lg:group-hover:bg-ink-950/40 transition-colors" />
+                {img.caption && (
+                  <p className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 text-white text-[11px] sm:text-xs font-medium line-clamp-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    {img.caption}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -387,36 +392,38 @@ function TestimonialsSection() {
   const { ref, visible } = useReveal<HTMLDivElement>();
 
   return (
-    <section ref={ref} className={`py-20 bg-ink-950 reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-20 bg-ink-950 reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="text-center mb-12">
-          <span className="eyebrow justify-center mb-3 text-amber-400"><Quote className="h-4 w-4" /> Testimonials</span>
+        <div className="text-center mb-8 sm:mb-12">
+          <span className="eyebrow justify-center mb-2.5 sm:mb-3 text-amber-400"><Quote className="h-4 w-4" /> Testimonials</span>
           <h2 className="section-title text-white">What Our Runners Say</h2>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-64 rounded-2xl bg-ink-800 animate-pulse" />
+              <div key={i} className="h-56 sm:h-64 rounded-2xl bg-ink-800 animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {testimonials.slice(0, 6).map((t) => (
-              <div key={t.id} className="rounded-2xl bg-ink-900 p-6 border border-ink-800 hover:border-amber-500/30 transition-colors">
-                <div className="flex gap-1 mb-4">
-                  {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-ink-300 text-sm leading-relaxed mb-6">"{t.quote}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 font-semibold">
-                    {t.name[0]}
+              <div key={t.id} className="rounded-2xl bg-ink-900 p-5 sm:p-6 border border-ink-800 hover:border-amber-500/30 transition-colors flex flex-col justify-between">
+                <div>
+                  <div className="flex gap-1 mb-3.5 sm:mb-4">
+                    {Array.from({ length: t.rating }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    ))}
                   </div>
-                  <div>
-                    <div className="text-white font-semibold text-sm">{t.name}</div>
-                    <div className="text-ink-500 text-xs">{t.role} · {t.city}</div>
+                  <p className="text-ink-300 text-sm leading-relaxed mb-5 sm:mb-6">"{t.quote}"</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 font-semibold shrink-0">
+                    {t.name?.[0] || 'R'}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-white font-semibold text-sm truncate">{t.name}</div>
+                    <div className="text-ink-400 text-xs truncate">{t.role} · {t.city}</div>
                   </div>
                 </div>
               </div>
@@ -431,24 +438,24 @@ function TestimonialsSection() {
 function ContactCTA() {
   const { ref, visible } = useReveal<HTMLDivElement>();
   return (
-    <section ref={ref} className={`py-20 bg-amber-50 reveal ${visible ? 'is-visible' : ''}`}>
+    <section ref={ref} className={`py-12 sm:py-16 lg:py-20 bg-amber-50 reveal ${visible ? 'is-visible' : ''}`}>
       <div className="container-max">
-        <div className="rounded-4xl bg-gradient-to-br from-ink-900 to-ink-800 p-10 sm:p-16 text-center relative overflow-hidden">
+        <div className="rounded-3xl sm:rounded-4xl bg-gradient-to-br from-ink-900 to-ink-800 p-6 sm:p-12 lg:p-16 text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 h-64 w-64 bg-amber-500/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-0 h-64 w-64 bg-amber-500/5 rounded-full blur-3xl" />
           <div className="relative">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-display mb-4 text-balance">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white font-display mb-3 sm:mb-4 text-balance">
               Ready to Start Your Running Journey?
             </h2>
-            <p className="text-lg text-ink-300 mb-8 max-w-xl mx-auto">
+            <p className="text-sm sm:text-lg text-ink-300 mb-6 sm:mb-8 max-w-xl mx-auto">
               Join thousands of runners across India. Register for an event today and be part of the
               Active Forever community.
             </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              <Link to="/register" className="btn-primary text-lg px-8 py-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+              <Link to="/register" className="btn-primary w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-3.5 sm:py-4">
                 Register Now <ArrowRight className="h-5 w-5" />
               </Link>
-              <Link to="/contact" className="btn-outline border-white/30 text-white hover:border-amber-400 hover:text-amber-400 text-lg px-8 py-4">
+              <Link to="/contact" className="btn-outline w-full sm:w-auto border-white/30 text-white hover:border-amber-400 hover:text-amber-400 text-base sm:text-lg px-6 sm:px-8 py-3.5 sm:py-4">
                 Contact Us
               </Link>
             </div>

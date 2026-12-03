@@ -29,34 +29,47 @@ export default function RaceCategoryPage() {
 
   return (
     <div className="min-h-screen bg-ink-50">
-      {/* Banner */}
-      <div className="relative h-[40vh] min-h-[320px] overflow-hidden bg-ink-950">
-        {category.banner_image && (
-          <img src={category.banner_image} alt={category.name} className="h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/40 to-ink-950/20" />
-        <div className="absolute bottom-0 left-0 right-0 pb-8">
-          <div className="container-max">
-            <div className="flex items-center gap-2 text-sm text-ink-300 mb-3">
-              <Link to="/events" className="hover:text-amber-400">Events</Link>
-              <ChevronRight className="h-4 w-4" />
-              <span className="text-white font-semibold">{category.name}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-display">
-              {category.name}
-            </h1>
-            <p className="mt-2 text-ink-300 text-sm uppercase tracking-wider">
-              {CATEGORY_SUBPAGE_LABELS[activeSubpage]}
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Content */}
-      <div className="container-max py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Sidebar */}
-          <aside className="lg:col-span-1">
+      <div className="container-max py-6 sm:py-10 pb-24 lg:pb-10">
+        <div className="mb-5 sm:mb-8">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-ink-500 mb-2">
+            <Link to="/events" className="hover:text-amber-600 transition-colors">Events</Link>
+            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="text-ink-900 font-semibold truncate">{category.name}</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-ink-950 font-display">
+            {category.name}
+          </h1>
+          <p className="mt-1 sm:mt-1.5 text-ink-500 text-xs sm:text-sm font-semibold uppercase tracking-wider">
+            {CATEGORY_SUBPAGE_LABELS[activeSubpage]}
+          </p>
+        </div>
+
+        {/* Horizontal scrollable subpage tabs on mobile & tablet */}
+        <div className="lg:hidden sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 bg-ink-50/95 backdrop-blur-md border-y border-ink-200/70 mb-5">
+          <nav aria-label={`${category.name} sections`} className="flex gap-2 overflow-x-auto scrollbar-hide">
+            {CATEGORY_SUBPAGES.map((sp) => {
+              const isActive = sp === activeSubpage;
+              return (
+                <Link
+                  key={sp}
+                  to={`/race-categories/${slug}/${sp}`}
+                  className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all shrink-0 ${
+                    isActive
+                      ? 'bg-amber-500 text-white shadow-xs'
+                      : 'bg-white border border-ink-200/80 text-ink-600 hover:border-amber-300 hover:text-amber-700'
+                  }`}
+                >
+                  {CATEGORY_SUBPAGE_LABELS[sp]}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:block lg:col-span-1">
             <div className="sticky top-24">
               <div className="card p-2">
                 <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-ink-400">
@@ -96,14 +109,14 @@ export default function RaceCategoryPage() {
           </aside>
 
           {/* Main Content */}
-          <div className="lg:col-span-3">
-            <div className="card p-8 lg:p-10">
+          <div className="lg:col-span-3 space-y-5">
+            <div className="card p-5 sm:p-8 lg:p-10">
               {/* Section Header */}
-              <div className="flex items-center gap-3 mb-6 pb-6 border-b border-ink-100">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <div className="flex items-center gap-3 mb-5 sm:mb-6 pb-4 sm:pb-6 border-b border-ink-100">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 shrink-0">
                   {activeSubpage === 'application-fees' ? <DollarSign className="h-5 w-5" /> : <Info className="h-5 w-5" />}
                 </div>
-                <h2 className="text-2xl font-display font-bold text-ink-900">
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-ink-900">
                   {CATEGORY_SUBPAGE_LABELS[activeSubpage]}
                 </h2>
               </div>
@@ -111,21 +124,21 @@ export default function RaceCategoryPage() {
               {/* Content Body */}
               {activeSubpage === 'application-fees' ? (
                 <div>
-                  <p className="text-ink-600 leading-relaxed mb-6">{content}</p>
+                  <p className="text-sm sm:text-base text-ink-600 leading-relaxed mb-5 sm:mb-6">{content}</p>
                   {feesTable.length > 0 && (
-                    <div className="overflow-hidden rounded-2xl border border-ink-100">
-                      <table className="w-full">
+                    <div className="overflow-x-auto rounded-2xl border border-ink-100">
+                      <table className="w-full min-w-[280px]">
                         <thead>
                           <tr className="bg-ink-900 text-white">
-                            <th className="px-6 py-4 text-left font-semibold text-sm">Applicant Type</th>
-                            <th className="px-6 py-4 text-right font-semibold text-sm">Fee (INR)</th>
+                            <th className="px-4 sm:px-6 py-3 sm:py-4 text-left font-semibold text-xs sm:text-sm">Applicant Type</th>
+                            <th className="px-4 sm:px-6 py-3 sm:py-4 text-right font-semibold text-xs sm:text-sm">Fee (INR)</th>
                           </tr>
                         </thead>
                         <tbody>
                           {feesTable.map((row, i) => (
                             <tr key={i} className={i % 2 === 0 ? 'bg-ink-50' : 'bg-white'}>
-                              <td className="px-6 py-4 text-sm font-medium text-ink-700">{row.applicant_type}</td>
-                              <td className="px-6 py-4 text-sm font-bold text-ink-900 text-right">
+                              <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-medium text-ink-700">{row.applicant_type}</td>
+                              <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold text-ink-900 text-right whitespace-nowrap">
                                 Rs. {row.fee_inr.toLocaleString('en-IN')}
                               </td>
                             </tr>
@@ -137,9 +150,20 @@ export default function RaceCategoryPage() {
                 </div>
               ) : (
                 <div className="prose prose-sm max-w-none">
-                  <p className="text-ink-600 leading-relaxed whitespace-pre-line">{content}</p>
+                  <p className="text-sm sm:text-base text-ink-600 leading-relaxed whitespace-pre-line">{content}</p>
                 </div>
               )}
+            </div>
+
+            {/* Mobile & Tablet Register CTA Card */}
+            <div className="lg:hidden card p-5 sm:p-6 bg-gradient-to-br from-amber-500 to-amber-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="font-display font-bold text-lg mb-0.5">Ready to Run?</h3>
+                <p className="text-sm text-amber-50">Register for an upcoming event now.</p>
+              </div>
+              <Link to="/register" className="btn bg-white text-amber-700 px-5 py-2.5 text-sm font-semibold hover:bg-amber-50 w-full sm:w-auto shrink-0">
+                Register Now <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>
@@ -148,16 +172,16 @@ export default function RaceCategoryPage() {
       {/* Floating help button */}
       <Link
         to="/contact"
-        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-ink-900 text-amber-500 shadow-card-hover hover:scale-105 transition-transform"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-40 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-ink-900 text-amber-500 shadow-card-hover hover:scale-105 transition-transform"
         aria-label="Contact Us"
       >
-        <HelpCircle className="h-6 w-6" />
+        <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />
       </Link>
 
-      {/* Left side tab */}
+      {/* Left side tab (desktop only so it never overlaps mobile/tablet text) */}
       <Link
         to="/events"
-        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 group"
+        className="hidden xl:block fixed left-0 top-1/2 -translate-y-1/2 z-40 group"
       >
         <div className="flex items-center gap-2 rounded-r-2xl bg-amber-500 text-white px-4 py-3 shadow-card hover:bg-amber-600 transition-colors">
           <MessageSquare className="h-4 w-4" />

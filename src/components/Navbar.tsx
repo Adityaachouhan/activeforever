@@ -123,13 +123,13 @@ export function Navbar() {
           scrolled ? 'bg-white/95 backdrop-blur-md shadow-card' : 'bg-white/80 backdrop-blur-sm'
         }`}
       >
-        <nav className="w-full flex h-16 lg:h-20 items-center justify-between pl-8 pr-10 sm:pl-12 sm:pr-16 lg:pl-20 lg:pr-24">
+        <nav className="container-max flex h-16 lg:h-20 items-center justify-between gap-3">
           {/* Logo */}
           <Link to="/" className="shrink-0 group">
             <img
               src="/black logo_1.png"
               alt="Active Forever – Wellness, Events & Entertainment"
-              className="h-12 lg:h-16 w-auto max-w-[10rem] lg:max-w-[13rem] object-contain transition-transform duration-200 group-hover:scale-105"
+              className="h-10 sm:h-11 lg:h-14 w-auto max-w-[9.5rem] sm:max-w-[11rem] lg:max-w-[13rem] object-contain transition-transform duration-200 group-hover:scale-105"
             />
           </Link>
 
@@ -173,8 +173,29 @@ export function Navbar() {
           </div>
 
           {/* Right actions */}
-          <div className="flex items-center gap-3">
-            {/* User menu */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Tablet quick actions (640px - 1023px) */}
+            <div className="hidden sm:flex lg:hidden items-center gap-2">
+              <Link
+                to="/register"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600 transition-colors"
+              >
+                Register
+              </Link>
+              {user && (
+                <Link
+                  to="/account"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 hover:border-amber-400 transition-colors"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-700 font-bold text-xs">
+                    {user.name?.[0]?.toUpperCase() || 'U'}
+                  </span>
+                  <span className="max-w-[7rem] truncate">{user.name || 'Account'}</span>
+                </Link>
+              )}
+            </div>
+
+            {/* User menu (desktop) */}
             {user && (
               <div className="relative hidden lg:block" ref={userMenuRef}>
                 <button
@@ -216,7 +237,7 @@ export function Navbar() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink-100 transition-colors"
+              className="lg:hidden flex h-11 w-11 items-center justify-center rounded-xl text-ink-800 hover:bg-ink-100 active:bg-ink-200 transition-colors"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-drawer"
@@ -251,14 +272,14 @@ export function Navbar() {
             ? { transform: `translateX(${dragOffset}px)` }
             : undefined
         }
-        className={`fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col bg-white shadow-2xl lg:hidden print:hidden ${
+        className={`fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-80 max-w-[85vw] flex-col bg-white shadow-2xl pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden ${
           isDragging ? 'transition-none' : 'transition-all duration-300 ease-out'
         } ${
           mobileOpen ? 'translate-x-0 visible' : 'translate-x-full invisible pointer-events-none'
         }`}
       >
         {/* Drawer Header */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-ink-100 px-6">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-ink-100 px-5">
           <Link to="/" onClick={() => setMobileOpen(false)} className="shrink-0">
             <img
               src="/black logo_1.png"
@@ -268,7 +289,7 @@ export function Navbar() {
           </Link>
           <button
             onClick={() => setMobileOpen(false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-ink-600 hover:bg-ink-100 hover:text-ink-900 transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-600 hover:bg-ink-100 hover:text-ink-900 transition-colors"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
@@ -276,18 +297,20 @@ export function Navbar() {
         </div>
 
         {/* Drawer Nav Items */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-1">
           {NAV_ITEMS.map((item) =>
             item.children ? (
               <div key={item.label}>
                 <button
+                  type="button"
+                  aria-expanded={Boolean(mobileOpenMenus[item.label])}
                   onClick={() =>
                     setMobileOpenMenus((prev) => ({
                       ...prev,
                       [item.label]: !prev[item.label],
                     }))
                   }
-                  className="flex w-full items-center justify-between px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700 transition-colors"
+                  className="flex w-full min-h-[44px] items-center justify-between px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold text-ink-700 transition-colors"
                 >
                   {item.label}
                   <ChevronDown
@@ -297,18 +320,25 @@ export function Navbar() {
                   />
                 </button>
                 {mobileOpenMenus[item.label] && (
-                  <div className="pl-4 space-y-1 animate-slide-down">
-                    {item.children.map((child) => (
-                      <Link
-                        key={child.to}
-                        to={child.to}
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-ink-50 text-sm font-medium text-ink-600 hover:text-amber-600 transition-colors"
-                      >
-                        {child.label}
-                        <ChevronRight className="h-4 w-4 text-ink-300" />
-                      </Link>
-                    ))}
+                  <div className="pl-3 mt-1 space-y-1 border-l-2 border-ink-100 ml-4 animate-slide-down">
+                    {item.children.map((child) => {
+                      const childActive = location.pathname === child.to;
+                      return (
+                        <Link
+                          key={child.to}
+                          to={child.to}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex min-h-[44px] items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                            childActive
+                              ? 'bg-amber-50 text-amber-700 font-semibold'
+                              : 'text-ink-600 hover:bg-ink-50 hover:text-amber-600'
+                          }`}
+                        >
+                          {child.label}
+                          <ChevronRight className="h-4 w-4 text-ink-300 shrink-0" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -317,7 +347,7 @@ export function Navbar() {
                 key={item.label}
                 to={item.to!}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold transition-colors ${
+                className={`flex min-h-[44px] items-center px-4 py-3 rounded-xl hover:bg-ink-50 font-semibold transition-colors ${
                   location.pathname === item.to ? 'text-amber-600 bg-amber-50/70' : 'text-ink-700'
                 }`}
               >
@@ -327,11 +357,11 @@ export function Navbar() {
           )}
         </div>
 
-        {/* User section */}
-        {user && (
+        {/* User / Guest footer section */}
+        {user ? (
           <div className="shrink-0 border-t border-ink-100 bg-ink-50/50 p-4 space-y-1">
             <div className="flex items-center gap-3 px-3 pb-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700 font-semibold text-sm">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700 font-semibold text-sm shrink-0">
                 {user.name?.[0]?.toUpperCase() || 'U'}
               </div>
               <div className="min-w-0">
@@ -342,7 +372,7 @@ export function Navbar() {
             <Link
               to="/account"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
+              className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
             >
               <User className="h-4 w-4 text-ink-400" /> My Account
             </Link>
@@ -350,7 +380,7 @@ export function Navbar() {
               <Link
                 to="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
+                className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
               >
                 <Shield className="h-4 w-4 text-ink-400" /> Admin Panel
               </Link>
@@ -360,10 +390,20 @@ export function Navbar() {
                 setMobileOpen(false);
                 signOut();
               }}
-              className="flex w-full items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
+              className="flex w-full min-h-[44px] items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white font-semibold text-sm text-ink-700 transition-colors"
             >
               <LogOut className="h-4 w-4 text-ink-400" /> Sign Out
             </button>
+          </div>
+        ) : (
+          <div className="shrink-0 border-t border-ink-100 bg-ink-50/60 p-4">
+            <Link
+              to="/register"
+              onClick={() => setMobileOpen(false)}
+              className="btn-primary w-full py-2.5 px-3 text-sm"
+            >
+              Register
+            </Link>
           </div>
         )}
       </aside>

@@ -148,23 +148,16 @@ export default function EventStory() {
 
   return (
     <div className="min-h-screen bg-ink-50">
-      {/* Hero */}
-      <div className="relative h-[42vh] min-h-[340px] overflow-hidden bg-ink-950">
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/50 via-transparent to-ink-950/70" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center px-4">
-            <span className="eyebrow justify-center text-amber-400 mb-4">
-              <BookOpen className="h-4 w-4" /> News & Media
-            </span>
-            <h1 className="text-5xl sm:text-6xl font-extrabold text-white font-display">Event Story</h1>
-            <p className="mt-4 text-lg text-ink-300 max-w-2xl mx-auto">
-              In-depth stories, personal journeys, and behind-the-scenes moments from every Active Forever event.
-            </p>
-          </div>
+      <div className="container-max py-8 sm:py-10">
+        <div className="mb-10">
+          <span className="eyebrow text-amber-600 mb-2">
+            <BookOpen className="h-4 w-4" /> News & Media
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-950 font-display">Event Story</h1>
+          <p className="mt-2 text-base text-ink-500 max-w-2xl">
+            In-depth stories, personal journeys, and behind-the-scenes moments from every Active Forever event.
+          </p>
         </div>
-      </div>
-
-      <div className="container-max py-12">
         {/* Featured Story */}
         {featured && (
           <div className="mb-16">

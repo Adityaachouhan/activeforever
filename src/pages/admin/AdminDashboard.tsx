@@ -44,25 +44,25 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="p-6 lg:p-8">
-      <h1 className="text-2xl font-display font-extrabold text-ink-900 mb-2">Dashboard</h1>
-      <p className="text-ink-500 text-sm mb-8">Overview of your event management system</p>
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h1 className="text-2xl font-display font-extrabold text-ink-900 mb-1.5">Dashboard</h1>
+      <p className="text-ink-500 text-sm mb-6 sm:mb-8">Overview of your event management system</p>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         {cards.map((card, i) => (
-          <div key={i} className="card p-6">
-            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${card.color} mb-4`}>
+          <div key={i} className="card p-4 sm:p-6">
+            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl ${card.color} mb-3 sm:mb-4`}>
               <card.icon className="h-5 w-5" />
             </div>
-            <div className="text-2xl font-display font-extrabold text-ink-900">{card.value}</div>
-            <div className="text-sm text-ink-500 mt-1">{card.label}</div>
+            <div className="text-lg sm:text-2xl font-display font-extrabold text-ink-900 break-words">{card.value}</div>
+            <div className="text-xs sm:text-sm text-ink-500 mt-1">{card.label}</div>
           </div>
         ))}
       </div>
 
       {/* Recent Registrations */}
-      <div className="card p-6">
+      <div className="card p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-6">
           <TrendingUp className="h-5 w-5 text-amber-500" />
           <h2 className="text-lg font-display font-bold text-ink-900">Recent Registrations</h2>

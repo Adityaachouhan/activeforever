@@ -147,37 +147,31 @@ export default function WinnersStory() {
 
   return (
     <div className="min-h-screen bg-ink-50">
-      {/* Hero */}
-      <div className="relative h-[50vh] min-h-[380px] overflow-hidden bg-ink-950">
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/40 via-transparent to-ink-950/80" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center px-4">
-            <span className="eyebrow justify-center text-amber-400 mb-4">
-              <Trophy className="h-4 w-4" /> Hall of Champions
-            </span>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white font-display leading-tight">
-              Winners Story
-            </h1>
-            <p className="mt-5 text-lg text-ink-300 max-w-2xl mx-auto leading-relaxed">
-              Meet the extraordinary athletes who conquered the finish line and made history at
-              Active Forever events.
-            </p>
-          </div>
-        </div>
+      {/* Page Title */}
+      <div className="container-max pt-6 sm:pt-10 pb-6 sm:pb-8">
+        <span className="eyebrow text-amber-600 mb-2">
+          <Trophy className="h-4 w-4" /> Hall of Champions
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-ink-950 font-display leading-tight">
+          Winners Story
+        </h1>
+        <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-ink-500 max-w-2xl leading-relaxed">
+          Meet the extraordinary athletes who conquered the finish line and made history at
+          Active Forever events.
+        </p>
       </div>
 
       {/* Stats Bar */}
       <div
         ref={statsRef}
-        className={`bg-amber-500 py-8 reveal ${statsVisible ? 'is-visible' : ''}`}
+        className={`bg-amber-500 py-6 sm:py-8 reveal ${statsVisible ? 'is-visible' : ''}`}
       >
         <div className="container-max">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {STATS.map((s) => (
               <div key={s.label} className="text-center">
-                <p className="text-3xl lg:text-4xl font-extrabold text-white font-display">{s.value}</p>
-                <p className="text-amber-900 font-semibold text-sm mt-1">{s.label}</p>
+                <p className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-display">{s.value}</p>
+                <p className="text-amber-950 font-semibold text-xs sm:text-sm mt-1">{s.label}</p>
               </div>
             ))}
           </div>
@@ -187,27 +181,27 @@ export default function WinnersStory() {
       {/* Featured Winners */}
       <section
         ref={winnersRef}
-        className={`py-20 bg-ink-50 reveal ${winnersVisible ? 'is-visible' : ''}`}
+        className={`py-12 sm:py-16 lg:py-20 bg-ink-50 reveal ${winnersVisible ? 'is-visible' : ''}`}
       >
         <div className="container-max">
-          <div className="text-center mb-14">
-            <span className="eyebrow justify-center mb-3">
+          <div className="text-center mb-8 sm:mb-14">
+            <span className="eyebrow justify-center mb-2.5 sm:mb-3">
               <Medal className="h-4 w-4" /> Champions of the Track
             </span>
             <h2 className="section-title">Our Champions</h2>
-            <p className="mt-3 text-ink-500 max-w-xl mx-auto">
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-ink-500 max-w-xl mx-auto">
               Stories of grit, dedication, and triumph from runners who pushed every boundary.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
             {winners.map((winner) => (
               <div
                 key={winner.id}
                 className="card overflow-hidden group hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1"
               >
                 {winner.image && (
-                  <div className="relative h-56 overflow-hidden">
+                  <div className="relative h-48 sm:h-56 overflow-hidden">
                     <img
                       src={winner.image}
                       alt={winner.name}
@@ -232,37 +226,37 @@ export default function WinnersStory() {
                 )}
 
                 {/* Card body */}
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   {!winner.image && (
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div>
+                    <div className="flex items-start justify-between gap-2 mb-3.5 sm:mb-4">
+                      <div className="min-w-0">
                         <span className="inline-block bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-1">
                           {winner.category}
                         </span>
                         <p className="text-xs text-ink-500">{winner.year} Edition</p>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full bg-gradient-to-r ${rankColors[winner.rank] || 'from-ink-200 to-ink-100'} text-xs font-bold text-ink-900`}
+                        className={`shrink-0 px-3 py-1 rounded-full bg-gradient-to-r ${rankColors[winner.rank] || 'from-ink-200 to-ink-100'} text-xs font-bold text-ink-900`}
                       >
                         {rankLabel[winner.rank] || `#${winner.rank}`}
                       </span>
                     </div>
                   )}
-                  <h3 className="text-lg font-display font-bold text-ink-900 mb-3">{winner.name}</h3>
+                  <h3 className="text-lg font-display font-bold text-ink-900 mb-2.5 sm:mb-3">{winner.name}</h3>
 
-                  <div className="flex items-center gap-4 mb-4">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-4">
                     <div className="flex items-center gap-1.5 text-ink-500 text-sm">
-                      <Clock className="h-4 w-4 text-amber-500" />
+                      <Clock className="h-4 w-4 text-amber-500 shrink-0" />
                       <span className="font-semibold text-ink-800">{winner.time}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-ink-500 text-sm">
-                      <MapPin className="h-4 w-4 text-amber-500" />
+                      <MapPin className="h-4 w-4 text-amber-500 shrink-0" />
                       <span>{winner.city}</span>
                     </div>
                   </div>
 
                   {/* Quote */}
-                  <blockquote className="border-l-4 border-amber-400 pl-4 text-sm text-ink-600 italic leading-relaxed">
+                  <blockquote className="border-l-4 border-amber-400 pl-3.5 sm:pl-4 text-sm text-ink-600 italic leading-relaxed">
                     "{winner.quote}"
                   </blockquote>
                 </div>
@@ -273,29 +267,29 @@ export default function WinnersStory() {
       </section>
 
       {/* Inspirational CTA */}
-      <section className="py-20 bg-ink-950 relative overflow-hidden">
+      <section className="py-12 sm:py-16 lg:py-20 bg-ink-950 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-1/4 w-64 h-64 rounded-full bg-amber-500 blur-3xl" />
           <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-amber-500 blur-3xl" />
         </div>
         <div className="container-max relative text-center">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/20 mb-6">
-            <Star className="h-8 w-8 text-amber-400" />
+          <div className="inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-amber-500/20 mb-5 sm:mb-6">
+            <Star className="h-7 w-7 sm:h-8 sm:w-8 text-amber-400" />
           </div>
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-white font-display mb-5">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white font-display mb-3.5 sm:mb-5">
             Your Story Starts Here
           </h2>
-          <p className="text-ink-400 max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-sm sm:text-base text-ink-400 max-w-xl mx-auto mb-6 sm:mb-8 leading-relaxed">
             Every champion began as a beginner. Join our next event and write your own winning story
             with thousands of runners across India.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/events" className="btn-primary">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Link to="/events" className="btn-primary w-full sm:w-auto">
               View Upcoming Events <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/gallery"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/20 text-white hover:bg-white/10 transition-colors font-semibold"
+              className="btn w-full sm:w-auto px-6 py-3 rounded-full border border-white/20 text-white hover:bg-white/10 transition-colors font-semibold"
             >
               <Award className="h-4 w-4" /> View Gallery
             </Link>

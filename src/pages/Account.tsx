@@ -107,42 +107,39 @@ Active Forever — Jamshedpur, Jharkhand, India
 
   return (
     <div className="min-h-screen bg-ink-50">
-      {/* Header */}
-      <div className="bg-ink-950 py-12">
-        <div className="container-max">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-ink-950 font-display font-extrabold text-2xl">
+      <div className="container-max py-6 sm:py-10">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 sm:mb-8">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-amber-500 text-ink-950 font-display font-extrabold text-lg sm:text-xl shrink-0">
               {user.name?.[0]?.toUpperCase() || 'U'}
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-extrabold text-ink-950 font-display truncate">
                 {user.name || 'Welcome'}
               </h1>
-              <p className="text-ink-400 text-sm">+91 {user.mobile}</p>
+              <p className="text-ink-500 text-sm">+91 {user.mobile}</p>
             </div>
-            {(user.role === 'admin' || user.role === 'staff') && (
-              <Link to="/admin" className="ml-auto btn-secondary text-sm py-2">
-                <Shield className="h-4 w-4" /> Admin Panel
-              </Link>
-            )}
           </div>
+          {(user.role === 'admin' || user.role === 'staff') && (
+            <Link to="/admin" className="sm:ml-auto btn-secondary w-full sm:w-auto text-sm py-2.5">
+              <Shield className="h-4 w-4" /> Admin Panel
+            </Link>
+          )}
         </div>
-      </div>
 
-      <div className="container-max py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Profile */}
           <div className="lg:col-span-1">
-            <div className="card p-6">
-              <div className="flex items-center justify-between mb-6">
+            <div className="card p-5 sm:p-6">
+              <div className="flex items-center justify-between mb-5 sm:mb-6">
                 <h2 className="text-lg font-display font-bold text-ink-900">Profile</h2>
                 {editing ? (
                   <div className="flex gap-2">
-                    <button onClick={() => setEditing(false)} className="btn-ghost p-2"><X className="h-4 w-4" /></button>
-                    <button onClick={handleSaveProfile} disabled={saving} className="btn-primary p-2"><Save className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => setEditing(false)} aria-label="Cancel editing" className="btn-ghost h-11 w-11 p-0"><X className="h-4 w-4" /></button>
+                    <button type="button" onClick={handleSaveProfile} disabled={saving} aria-label="Save profile" className="btn-primary h-11 w-11 p-0"><Save className="h-4 w-4" /></button>
                   </div>
                 ) : (
-                  <button onClick={() => setEditing(true)} className="btn-ghost p-2"><Edit2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setEditing(true)} aria-label="Edit profile" className="btn-ghost h-11 w-11 p-0"><Edit2 className="h-4 w-4" /></button>
                 )}
               </div>
 
@@ -206,11 +203,11 @@ Active Forever — Jamshedpur, Jharkhand, India
             ) : (
               <div className="space-y-4">
                 {registrations.map((reg) => (
-                  <div key={reg.id} className="card p-6">
+                  <div key={reg.id} className="card p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-display font-bold text-ink-900">{reg.event_name}</h3>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <h3 className="font-display font-bold text-ink-900 break-words">{reg.event_name}</h3>
                           <span className={`badge ${
                             reg.status === 'confirmed' ? 'bg-green-100 text-green-700' :
                             reg.status === 'pending' ? 'bg-amber-100 text-amber-700' :
@@ -218,7 +215,7 @@ Active Forever — Jamshedpur, Jharkhand, India
                           }`}>{reg.status}</span>
                         </div>
                         <p className="text-sm text-ink-500 mb-3">{reg.category_name} · {reg.participation_type}</p>
-                        <div className="flex flex-wrap gap-4 text-xs text-ink-500">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-500">
                           <span>Reg ID: <strong className="text-ink-700">{reg.registration_id}</strong></span>
                           <span>BIB: <strong className="text-ink-700">{reg.bib_number || 'TBD'}</strong></span>
                           {reg.payment_status === 'dev-bypassed' && (
@@ -228,7 +225,7 @@ Active Forever — Jamshedpur, Jharkhand, India
                       </div>
                       <button
                         onClick={() => downloadConfirmation(reg)}
-                        className="btn-outline text-sm py-2 shrink-0"
+                        className="btn-outline w-full sm:w-auto text-sm py-2.5 shrink-0"
                       >
                         <Download className="h-4 w-4" /> Confirmation
                       </button>

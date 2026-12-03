@@ -42,7 +42,7 @@ export function EventCard({ event }: { event: EventObj }) {
       </div>
 
       {/* 2. Event Information: Consistent padding and aligned slots */}
-      <div className="p-5 flex flex-col flex-1 justify-between">
+      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
         <div>
           {/* Location Kicker: Clean uppercase editorial typography */}
           <div className="h-4 flex items-center mb-1.5">

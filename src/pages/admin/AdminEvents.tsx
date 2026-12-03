@@ -108,13 +108,13 @@ export default function AdminEvents() {
   };
 
   return (
-    <div className="p-6 lg:p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
         <div>
-          <h1 className="text-2xl font-display font-extrabold text-ink-900">Event Management</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-extrabold text-ink-900">Event Management</h1>
           <p className="text-ink-500 text-sm mt-1">Create and manage events</p>
         </div>
-        <button onClick={() => { setEditing(null); setShowForm(true); }} className="btn-primary">
+        <button onClick={() => { setEditing(null); setShowForm(true); }} className="btn-primary w-full sm:w-auto">
           <Plus className="h-4 w-4" /> Add Event
         </button>
       </div>

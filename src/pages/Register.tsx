@@ -159,6 +159,18 @@ export default function Register() {
   const [showSizeChart, setShowSizeChart] = useState(false);
   const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null);
 
+  useEffect(() => {
+    if (!showSizeChart && !legalModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowSizeChart(false);
+        setLegalModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showSizeChart, legalModal]);
+
   // Available events: prioritize open events, plus any event explicitly matched by URL slug
   const availableEvents = useMemo(() => {
     const open = events.filter((e) => e.status === 'open');
@@ -616,26 +628,22 @@ export default function Register() {
   if (stage === 'payment' && selectedEvent && selectedCategory) {
     return (
       <div className="min-h-screen bg-ink-50">
-        {/* Top Banner */}
-        <div className="bg-ink-950 py-7 sm:py-9">
-          <div className="container-max max-w-4xl">
+        <div ref={formTopRef} className="container-max py-6 sm:py-8 max-w-4xl">
+          <div className="mb-6">
             <button
               type="button"
               onClick={() => { setError(''); setStage('form'); scrollToTop(); }}
-              className="text-sm text-ink-400 hover:text-amber-400 mb-2 inline-flex items-center gap-1.5 transition-colors"
+              className="text-sm font-medium text-ink-500 hover:text-amber-600 mb-2 inline-flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="h-4 w-4" /> Edit Registration Details
             </button>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-950 font-display tracking-tight">
               Review &amp; Payment
             </h1>
-            <p className="text-xs sm:text-sm text-ink-300 mt-1">
+            <p className="text-xs sm:text-sm text-ink-500 mt-1">
               Verify your registration summary and complete payment to generate your BIB &amp; Runner Pass.
             </p>
           </div>
-        </div>
-
-        <div ref={formTopRef} className="container-max py-6 sm:py-8 max-w-4xl">
           <CheckoutProgress currentStep={2} />
 
           {error && (
@@ -824,7 +832,7 @@ export default function Register() {
                           type="text"
                           value={upiId}
                           onChange={(e) => setUpiId(e.target.value)}
-                          className="input-field py-2.5 text-sm"
+                          className="input-field py-2.5 text-base sm:text-sm"
                           placeholder="e.g. runner@okicici"
                         />
                       </div>
@@ -839,25 +847,28 @@ export default function Register() {
                           <input
                             id="pay-card"
                             type="text"
+                            inputMode="numeric"
                             value={cardNumber}
                             onChange={(e) => setCardNumber(e.target.value.replace(/[^\d\s]/g, '').slice(0, 19))}
-                            className="input-field py-2 text-sm"
+                            className="input-field py-2 text-base sm:text-sm"
                             placeholder="4242 4242 4242 4242"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <input
                             type="text"
+                            inputMode="numeric"
                             value={cardExpiry}
                             onChange={(e) => setCardExpiry(e.target.value.slice(0, 5))}
-                            className="input-field py-2 text-sm"
+                            className="input-field py-2 text-base sm:text-sm"
                             placeholder="MM/YY"
                           />
                           <input
                             type="password"
+                            inputMode="numeric"
                             value={cardCvv}
                             onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                            className="input-field py-2 text-sm"
+                            className="input-field py-2 text-base sm:text-sm"
                             placeholder="CVV"
                           />
                         </div>
@@ -865,7 +876,7 @@ export default function Register() {
                           type="text"
                           value={cardName}
                           onChange={(e) => setCardName(e.target.value)}
-                          className="input-field py-2 text-sm"
+                          className="input-field py-2 text-base sm:text-sm"
                           placeholder="Name on card"
                         />
                       </div>
@@ -880,7 +891,7 @@ export default function Register() {
                           id="pay-bank"
                           value={selectedBank}
                           onChange={(e) => setSelectedBank(e.target.value)}
-                          className="input-field py-2.5 text-sm"
+                          className="input-field py-2.5 text-base sm:text-sm"
                         >
                           {BANKS.map((b) => (
                             <option key={b} value={b}>{b}</option>
@@ -933,26 +944,22 @@ export default function Register() {
 
   return (
     <div className="min-h-screen bg-ink-50">
-      {/* Top Banner */}
-      <div className="bg-ink-950 py-7 sm:py-10">
-        <div className="container-max max-w-3xl">
+      {/* Single-Page Registration Form */}
+      <div ref={formTopRef} className="container-max py-6 sm:py-10 max-w-3xl">
+        <div className="mb-6">
           <Link
             to={selectedEvent ? `/events/${selectedEvent.slug}` : '/events'}
-            className="text-sm text-ink-400 hover:text-amber-400 mb-2 inline-block transition-colors"
+            className="text-sm font-medium text-ink-500 hover:text-amber-600 mb-2 inline-block transition-colors"
           >
             ← {selectedEvent ? selectedEvent.name : 'All Events'}
           </Link>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-display tracking-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-ink-950 font-display tracking-tight">
             Register for a run
           </h1>
-          <p className="text-xs sm:text-base text-ink-300 mt-1.5">
+          <p className="text-xs sm:text-base text-ink-500 mt-1.5">
             Fill in your details below. Fields marked * are required.
           </p>
         </div>
-      </div>
-
-      {/* Single-Page Registration Form */}
-      <div ref={formTopRef} className="container-max py-6 sm:py-10 max-w-3xl">
         {/* Invisible reCAPTCHA container for Firebase OTP */}
         <div id="reg-recaptcha-container" />
 
@@ -1118,7 +1125,7 @@ export default function Register() {
           </div>
 
           {/* Gender, Date of Birth, Blood Group */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="min-w-0">
               <label htmlFor="reg-gender" className="label-field">
                 Gender *
@@ -1147,12 +1154,12 @@ export default function Register() {
                 max={new Date().toISOString().split('T')[0]}
                 value={form.dob}
                 onChange={(e) => setForm((f) => ({ ...f, dob: e.target.value }))}
-                className="input-field min-w-0"
+                className="input-field min-w-0 appearance-none"
                 required
               />
             </div>
 
-            <div className="sm:col-span-2 md:col-span-1 min-w-0">
+            <div className="sm:col-span-2 lg:col-span-1 min-w-0">
               <label htmlFor="reg-blood" className="label-field">
                 Blood Group *
               </label>
@@ -1174,7 +1181,7 @@ export default function Register() {
           </div>
 
           {/* City, State, Pincode */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="min-w-0">
               <label htmlFor="reg-city" className="label-field">
                 City *
@@ -1205,7 +1212,7 @@ export default function Register() {
               />
             </div>
 
-            <div className="sm:col-span-2 md:col-span-1 min-w-0">
+            <div className="sm:col-span-2 lg:col-span-1 min-w-0">
               <label htmlFor="reg-pincode" className="label-field">
                 Pincode *
               </label>
@@ -1449,12 +1456,12 @@ export default function Register() {
 
           {/* Consent Checkboxes */}
           <div className="space-y-3 pt-1">
-            <label className="flex items-start gap-3 cursor-pointer">
+            <label className="flex items-start gap-3 py-1 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.consentRequired}
                 onChange={(e) => setForm((f) => ({ ...f, consentRequired: e.target.checked }))}
-                className="mt-0.5 h-4 w-4 rounded border-ink-300 text-amber-500 focus:ring-amber-400 shrink-0"
+                className="mt-0.5 h-5 w-5 rounded border-ink-300 text-amber-500 focus:ring-amber-400 shrink-0"
                 required
               />
               <span className="text-sm text-ink-700 leading-snug">
@@ -1478,12 +1485,12 @@ export default function Register() {
               </span>
             </label>
 
-            <label className="flex items-start gap-3 cursor-pointer">
+            <label className="flex items-start gap-3 py-1 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.consentMarketing}
                 onChange={(e) => setForm((f) => ({ ...f, consentMarketing: e.target.checked }))}
-                className="mt-0.5 h-4 w-4 rounded border-ink-300 text-amber-500 focus:ring-amber-400 shrink-0"
+                className="mt-0.5 h-5 w-5 rounded border-ink-300 text-amber-500 focus:ring-amber-400 shrink-0"
               />
               <span className="text-sm text-ink-600 leading-snug">
                 I agree to provide my details for sports related promotion and marketing of other events
@@ -1510,11 +1517,14 @@ export default function Register() {
       {/* T-Shirt Size Chart Modal */}
       {showSizeChart && (
         <div
-          className="fixed inset-0 z-[100] bg-ink-950/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-ink-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setShowSizeChart(false)}
         >
           <div
-            className="card p-4 sm:p-6 w-full max-w-lg max-h-[85vh] overflow-y-auto animate-slide-down"
+            role="dialog"
+            aria-modal="true"
+            aria-label="T-Shirt Size Chart"
+            className="card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full max-w-lg max-h-[85dvh] overflow-y-auto overscroll-contain animate-slide-down"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
@@ -1525,10 +1535,10 @@ export default function Register() {
               <button
                 type="button"
                 onClick={() => setShowSizeChart(false)}
-                className="btn-ghost p-2"
+                className="btn-ghost h-11 w-11 p-0"
                 aria-label="Close size chart"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             <p className="text-xs text-ink-500 mb-4">
@@ -1563,11 +1573,14 @@ export default function Register() {
       {/* Terms & Privacy Modal */}
       {legalModal && (
         <div
-          className="fixed inset-0 z-[100] bg-ink-950/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-ink-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setLegalModal(null)}
         >
           <div
-            className="card p-6 w-full max-w-lg max-h-[85vh] overflow-y-auto animate-slide-down"
+            role="dialog"
+            aria-modal="true"
+            aria-label={legalModal === 'terms' ? 'Event Terms & Conditions' : 'Privacy Notice'}
+            className="card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full max-w-lg max-h-[85dvh] overflow-y-auto overscroll-contain animate-slide-down"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
@@ -1580,10 +1593,10 @@ export default function Register() {
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="btn-ghost p-2"
+                className="btn-ghost h-11 w-11 p-0"
                 aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             {legalModal === 'terms' ? (
@@ -1601,7 +1614,7 @@ export default function Register() {
               </p>
             )}
             <div className="mt-6 flex justify-end">
-              <button type="button" onClick={() => setLegalModal(null)} className="btn-primary py-2 px-5 text-sm">
+              <button type="button" onClick={() => setLegalModal(null)} className="btn-primary w-full sm:w-auto py-2.5 px-6 text-sm">
                 Close
               </button>
             </div>

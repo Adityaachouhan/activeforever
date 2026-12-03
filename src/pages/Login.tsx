@@ -170,18 +170,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-ink-950 flex items-center justify-center px-4 py-20">
+    <div className="min-h-[calc(100dvh-4rem)] lg:min-h-[calc(100dvh-5rem)] bg-ink-950 flex items-center justify-center px-4 py-8 sm:py-16">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500 text-ink-950">
+        <Link to="/" className="flex items-center justify-center gap-2 mb-6 sm:mb-8">
+          <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-amber-500 text-ink-950">
             <Activity className="h-6 w-6" strokeWidth={2.5} />
           </div>
-          <span className="font-display text-2xl font-extrabold text-white">Active Forever</span>
+          <span className="font-display text-xl sm:text-2xl font-extrabold text-white">Active Forever</span>
         </Link>
 
         {/* Card */}
-        <div className="card p-8">
+        <div className="card p-5 sm:p-8">
           {/* Invisible reCAPTCHA container required by Firebase */}
           <div id="recaptcha-container"></div>
 
@@ -203,6 +203,8 @@ export default function Login() {
                     <input
                       required
                       type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       className="input-field pl-20"
@@ -270,9 +272,11 @@ export default function Login() {
                   <input
                     required
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="input-field text-center text-3xl font-mono tracking-widest py-3"
+                    className="input-field text-center text-2xl sm:text-3xl font-mono tracking-[0.35em] py-3"
                     placeholder="••••••"
                     maxLength={6}
                     autoFocus
