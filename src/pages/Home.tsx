@@ -81,7 +81,7 @@ function HeroBanner() {
             <img
               src={banner.image_url}
               alt={banner.title || 'Event Banner'}
-              className="w-full min-h-[210px] h-auto object-cover object-center sm:min-h-0 block"
+              className="w-full min-h-[180px] h-auto object-cover object-left sm:min-h-0 sm:object-center block"
             />
             {(banner.title || banner.subtitle) && (
               <div className="hidden sm:block">
