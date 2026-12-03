@@ -73,139 +73,82 @@ function HeroBanner() {
   }
 
   return (
-    <div className="overflow-hidden">
-
-      {/* ════════════════════════════════════════════════════
-          MOBILE LAYOUT  (hidden on sm+)
-          Full banner poster image
-      ════════════════════════════════════════════════════ */}
-      <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-ink-950">
-        {banners.map((banner, i) => {
-          const bannerContent = (
+    <div className="relative w-full overflow-hidden bg-ink-950">
+      {banners.map((banner, i) => {
+        const isActive = i === current;
+        const bannerContent = (
+          <>
             <img
               src={banner.image_url}
               alt={banner.title || 'Event Banner'}
-              className="h-full w-full object-cover object-center"
+              className="w-full h-auto block"
             />
-          );
+            {(banner.title || banner.subtitle) && (
+              <div className="hidden sm:block">
+                <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/55 to-ink-950/5" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink-950/70 to-transparent" />
 
-          return (
-            <div
-              key={banner.id}
-              className={`absolute inset-0 transition-opacity duration-700 ${
-                i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              {banner.cta_link ? (
-                <Link
-                  to={user ? banner.cta_link : `/login?redirect=${banner.cta_link}`}
-                  className="block h-full w-full"
-                >
-                  {bannerContent}
-                </Link>
-              ) : (
-                bannerContent
-              )}
-            </div>
-          );
-        })}
-
-        {/* Mobile slide dots */}
-        {banners.length > 1 && (
-          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-            {banners.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrent(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === current
-                    ? 'w-6 bg-amber-400 shadow-[0_0_6px_1px_rgba(251,191,36,0.5)]'
-                    : 'w-1.5 bg-white/60 hover:bg-white/90'
-                }`}
-                aria-label={`Slide ${i + 1}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ════════════════════════════════════════════════════
-          TABLET / DESKTOP LAYOUT  (hidden below sm)
-      ════════════════════════════════════════════════════ */}
-      <div className="hidden sm:block relative h-[80vh] md:h-[85vh] lg:h-[88vh] min-h-[580px]">
-        {banners.map((banner, i) => {
-          const bannerContent = (
-            <>
-              <img
-                src={banner.image_url}
-                alt={banner.title}
-                className="h-full w-full object-cover object-top"
-              />
-              {(banner.title || banner.subtitle) && (
-                <>
-                  <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/55 to-ink-950/5" />
-                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink-950/70 to-transparent" />
-
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="container-max w-full">
-                      <div className="max-w-xl">
-                        {banner.title && (
-                          <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white font-display leading-tight mb-4 drop-shadow-lg">
-                            {banner.title}
-                          </h1>
-                        )}
-                        {banner.subtitle && (
-                          <p className="text-lg text-ink-200/85 mb-8 leading-relaxed max-w-md drop-shadow">
-                            {banner.subtitle}
-                          </p>
-                        )}
-                      </div>
+                <div className="absolute inset-0 flex items-center">
+                  <div className="container-max w-full">
+                    <div className="max-w-xl">
+                      {banner.title && (
+                        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white font-display leading-tight mb-4 drop-shadow-lg">
+                          {banner.title}
+                        </h1>
+                      )}
+                      {banner.subtitle && (
+                        <p className="text-base lg:text-lg text-ink-200/85 mb-8 leading-relaxed max-w-md drop-shadow">
+                          {banner.subtitle}
+                        </p>
+                      )}
                     </div>
                   </div>
-                </>
-              )}
-            </>
-          );
+                </div>
+              </div>
+            )}
+          </>
+        );
 
-          return (
-            <div
-              key={banner.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ${
-                i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              {banner.cta_link ? (
-                <Link
-                  to={user ? banner.cta_link : `/login?redirect=${banner.cta_link}`}
-                  className="block h-full w-full"
-                >
-                  {bannerContent}
-                </Link>
-              ) : (
-                bannerContent
-              )}
-            </div>
-          );
-        })}
-
-        {/* Desktop slide dots */}
-        {banners.length > 1 && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-            {banners.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrent(i)}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  i === current
-                    ? 'w-8 bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.5)]'
-                    : 'w-2 bg-white/40 hover:bg-white/70'
-                }`}
-                aria-label={`Slide ${i + 1}`}
-              />
-            ))}
+        return (
+          <div
+            key={banner.id}
+            className={`transition-opacity duration-700 ${
+              isActive
+                ? 'relative z-10 opacity-100'
+                : 'absolute inset-0 z-0 opacity-0 pointer-events-none'
+            }`}
+          >
+            {banner.cta_link ? (
+              <Link
+                to={user ? banner.cta_link : `/login?redirect=${banner.cta_link}`}
+                className="block w-full"
+              >
+                {bannerContent}
+              </Link>
+            ) : (
+              bannerContent
+            )}
           </div>
-        )}
-      </div>
+        );
+      })}
+
+      {/* Slide dots */}
+      {banners.length > 1 && (
+        <div className="absolute bottom-2.5 sm:bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5 sm:gap-2 z-20">
+          {banners.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
+                i === current
+                  ? 'w-6 sm:w-8 bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.5)]'
+                  : 'w-1.5 sm:w-2 bg-white/50 hover:bg-white/80'
+              }`}
+              aria-label={`Slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
